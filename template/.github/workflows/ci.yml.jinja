@@ -1,0 +1,19 @@
+# Thin caller: every check and the deploy live in the kit's reusable
+# workflows, so a fix in the kit reaches this sample without a sync.
+name: Check and deploy
+{% raw %}
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    - cron: "0 12 * * 1" # Mondays: links and live agent-readiness
+  workflow_dispatch:
+
+permissions:
+  contents: read
+{% endraw %}
+jobs:
+  build-and-check:
+    uses: {{ kit_repo }}/.github/workflows/build-and-check.yml@{{ kit_ref }}

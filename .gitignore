@@ -1,0 +1,5 @@
+node_modules/
+results/
+.tmp/
+# Throwaway samples generated while testing the kit
+/.sandbox/

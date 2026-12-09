@@ -1,0 +1,38 @@
+# Facts about this sample. The sample owns them; the portfolio keeps a
+# read-only copy. Scores and grades never go here (they belong to the
+# dashboard). The kit's schema check (checks/schema) validates this file.
+# Fields marked TODO-PLACEHOLDER need a real value before status: published.
+schema_version: 1
+
+id: {{ sample_id }}
+title: {{ title | tojson }}
+description: {{ summary | tojson }}
+
+practice: {{ practice }}
+type: TODO-PLACEHOLDER-TYPE
+years: "{{ '%Y' | strftime }}"
+role: TODO-PLACEHOLDER-ROLE
+audience: TODO-PLACEHOLDER-AUDIENCE
+
+# Organization, tool, and skill tags. The portfolio's tags.yml holds the
+# allowed values and checks them when it copies this file in.
+tags:
+  - docusaurus
+
+links:
+  live: {{ live_url }}
+  repo: https://github.com/{{ github_owner }}/{{ sample_id }}
+
+generator: {{ generator }}
+origin: repo
+status: draft
+updated: {{ '%Y-%m-%d' | strftime }}
+ai_disclosure: TODO-PLACEHOLDER-AI-DISCLOSURE
+
+llms_txt_url: {{ live_url }}/llms.txt
+twin_url_pattern: "{page}index.md"
+# Most-asked pages, in order. Drives the top of llms.txt, the 404 page
+# list, and the guessed-path probe. Paths are relative to the site root.
+top_pages:
+  - /
+  - /getting-started/

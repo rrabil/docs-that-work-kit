@@ -1,0 +1,32 @@
+# AGENTS.md
+
+Standing context for AI agents that work in this repo.
+
+## What this repo is
+
+{{ title }}: {{ summary }}
+
+It is a documentation sample made from the Docs That Work Kit. The kit's reusable workflows run every check, so this repo holds content and settings, not check code.
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `docs/` | The pages. Each page becomes an HTML page and a Markdown twin. |
+| `sample.meta.yml` | Facts about the sample. The site title, description, and live URL come from here. |
+| `narrative.md` | Draft of the sample's story page for the portfolio |
+| `plugins/docs-that-work/` | Builds the Markdown twins, page directives, `llms.txt`, and the 404 page list |
+| `.github/workflows/ci.yml` | Calls the kit's reusable workflows |
+
+## Rules
+
+- Write a `title` and a `description` in the front matter of every page. `llms.txt` uses them.
+- Link to other pages by their `.md` file, for example `[Get started](./getting-started.md)`.
+- Keep limits and exceptions on the page where a reader needs them.
+- Never put scores or grades in `sample.meta.yml`.
+- Do not edit files that Copier manages without a reason. `copier update` brings kit changes in as a reviewable diff.
+
+## Commands
+
+- `npm run build` builds the site, the twins, and `llms.txt` into `build/`.
+- `npm run serve` serves the build locally.

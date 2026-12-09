@@ -1,0 +1,10 @@
+# Reusable workflow (stub). Samples call it by reference:
+#   uses: <owner>/docs-that-work-kit/.github/workflows/build-and-check.yml@main
+name: build-and-check
+on:
+  workflow_call:
+jobs:
+  stub:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Stub. Filled in during build steps 3 to 5."

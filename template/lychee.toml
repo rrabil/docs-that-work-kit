@@ -1,0 +1,6 @@
+# Lychee link-check settings. Add a domain to `exclude` only when a site
+# blocks automated checkers, and say why in a comment, so a real break is
+# never hidden.
+exclude = [
+    "https://www.linkedin.com", # returns a nonstandard 999 status to automated clients
+]

@@ -1,0 +1,68 @@
+# Copier settings for the Docs That Work Kit.
+#
+# Copier asks the questions below, then copies template/ into the new
+# sample with the answers filled in. Later, `copier update` offers kit
+# changes to the sample as a reviewable diff.
+
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_templates_suffix: .jinja
+
+# Files a sample owns after creation. Copier writes them once and never
+# overwrites them on update, so the sample's own facts and writing are safe.
+_skip_if_exists:
+  - sample.meta.yml
+  - narrative.md
+  - docs/**
+
+sample_id:
+  type: str
+  help: Short ID for the sample, lowercase with hyphens (also the repo name)
+  validator: >-
+    {% if not (sample_id | regex_search('^[a-z0-9]+(-[a-z0-9]+)*$')) %}
+    Use lowercase letters, digits, and single hyphens only.
+    {% endif %}
+
+title:
+  type: str
+  help: Sample title, as it appears on the site and the portfolio card
+
+summary:
+  type: str
+  help: One or two sentences on what the sample is. Used for search previews and llms.txt.
+
+practice:
+  type: str
+  help: The one practice this sample shows
+  choices:
+    - Technical Communication
+    - Knowledge Architecture
+    - Content Engineering
+
+generator:
+  type: str
+  help: Site generator. Docusaurus is the only one the kit supports today.
+  choices:
+    - docusaurus
+  default: docusaurus
+
+github_owner:
+  type: str
+  help: GitHub user or organization that owns the sample repo
+  default: TODO-PLACEHOLDER-OWNER
+
+live_url:
+  type: str
+  help: Public URL of the published sample, no trailing slash
+  default: "https://{{ github_owner }}.github.io/{{ sample_id }}"
+
+kit_repo:
+  type: str
+  help: GitHub repo of this kit, as owner/name. The sample's CI calls its workflows.
+  default: TODO-PLACEHOLDER-OWNER/docs-that-work-kit
+
+kit_ref:
+  type: str
+  help: Kit branch or tag the sample's CI uses
+  default: main

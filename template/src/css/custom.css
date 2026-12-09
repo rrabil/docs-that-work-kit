@@ -1,0 +1,10 @@
+/* Site-wide style overrides. Keep this small; the classic theme does the rest. */
+:root {
+  --ifm-color-primary: #2e6b8a;
+  --ifm-color-primary-dark: #29607c;
+  --ifm-color-primary-darker: #275b75;
+  --ifm-color-primary-darkest: #204b61;
+  --ifm-color-primary-light: #337698;
+  --ifm-color-primary-lighter: #357b9f;
+  --ifm-color-primary-lightest: #3c8bb3;
+}
