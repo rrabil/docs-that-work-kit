@@ -69,8 +69,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node-version }}
-          cache: npm
-      - run: npm ci
+      # A new sample has no package-lock.json until its first `npm install`
+      # is committed. Use the lockfile when it exists.
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
