@@ -95,7 +95,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node-version }}
-      - run: npm ci --prefix .kit
+      # TODO: switch to `npm ci` once the kit has a package-lock.json
+      - run: npm install --prefix .kit --no-audit --no-fund
       - name: Run the kit's checks
         run: node .kit/checks/run.mjs --sample . --results results
       - name: Save results
@@ -123,7 +124,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci --prefix .kit
+      # TODO: switch to `npm ci` once the kit has a package-lock.json
+      - run: npm install --prefix .kit --no-audit --no-fund
       - name: Serve the build like GitHub Pages
         run: |
           node .kit/checks/lib/site-info.mjs . >> "$GITHUB_ENV"

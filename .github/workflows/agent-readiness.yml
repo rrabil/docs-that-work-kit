@@ -34,7 +34,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci --prefix .kit
+      # TODO: switch to `npm ci` once the kit has a package-lock.json
+      - run: npm install --prefix .kit --no-audit --no-fund
       - name: Kit checks against the live site
         id: kit
         continue-on-error: true
