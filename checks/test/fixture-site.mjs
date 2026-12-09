@@ -47,7 +47,7 @@ const DOCS = [
   },
   {
     file: 'getting-started.md',
-    permalink: `${BASE}getting-started/`,
+    permalink: `${BASE}getting-started`, // as Docusaurus reports it: no trailing slash
     title: 'Get started',
     description: 'Set up and make the first call.',
     body: '# Get started\n\nBack [home](./index.md). See [Mermaid](https://mermaid.js.org/).\n',

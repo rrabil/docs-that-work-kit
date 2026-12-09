@@ -163,7 +163,9 @@ export default function docsThatWork(context) {
       docs = loaded
         .flatMap((v) => v.docs)
         .map((d) => ({
-          permalink: d.permalink,
+          // Docs metadata gives "/base/page" even with trailingSlash: true;
+          // the built page and every URL the kit writes use "/base/page/".
+          permalink: d.permalink.endsWith('/') ? d.permalink : `${d.permalink}/`,
           title: d.title,
           description: d.description,
           sourceFile: path.join(siteDir, d.source.replace(/^@site\//, '')),
