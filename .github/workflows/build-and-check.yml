@@ -1,10 +1,177 @@
-# Reusable workflow (stub). Samples call it by reference:
-#   uses: <owner>/docs-that-work-kit/.github/workflows/build-and-check.yml@main
-name: build-and-check
+# Reusable workflow: lint, link-check, build, run the kit's checks, score
+# with afdocs, and deploy to GitHub Pages. Moved in from the portfolio's
+# pages.yml. A sample calls it from a thin workflow:
+#
+#   jobs:
+#     build-and-check:
+#       uses: <owner>/docs-that-work-kit/.github/workflows/build-and-check.yml@main
+#       with:
+#         kit-repo: <owner>/docs-that-work-kit
+#       permissions:
+#         contents: read
+#         pages: write
+#         id-token: write
+#
+# Tiers: Vale errors, the build, and the kit's hard checks block a merge.
+# Lychee and afdocs never block (soft tier); they report and save results.
+name: Build and check
+
 on:
   workflow_call:
+    inputs:
+      kit-repo:
+        description: The kit repo, as owner/name. Used to fetch the check scripts.
+        type: string
+        required: true
+      kit-ref:
+        description: Kit branch or tag. Keep it the same as the ref in `uses:`.
+        type: string
+        default: main
+      node-version:
+        description: Node version for the build. afdocs always runs on Node 22.
+        type: string
+        default: "20"
+      deploy:
+        description: Deploy to GitHub Pages after a push to main
+        type: boolean
+        default: true
+
+env:
+  VALE_VERSION: "3.17.1"
+  AFDOCS_VERSION: "0.24.0"
+
 jobs:
-  stub:
+  lint:
+    name: Prose style (Vale, hard)
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Stub. Filled in during build steps 3 to 5."
+      - uses: actions/checkout@v4
+      - name: Install Vale
+        run: curl -sSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" | tar -xz -C /usr/local/bin vale
+      - run: vale sync
+      - run: vale docs/ narrative.md README.md
+
+  links:
+    name: Links (Lychee, soft)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --config lychee.toml 'docs/**/*.md' '*.md'
+          fail: false
+
+  build:
+    name: Build (hard)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+      # A new sample has no package-lock.json until its first `npm install`
+      # is committed. Use the lockfile when it exists.
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: build/
+
+  kit-checks:
+    name: Kit checks (hard and soft)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.kit-repo }}
+          ref: ${{ inputs.kit-ref }}
+          path: .kit
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: build/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+      # TODO: switch to `npm ci` once the kit has a package-lock.json
+      - run: npm install --prefix .kit --no-audit --no-fund
+      - name: Run the kit's checks
+        run: node .kit/checks/run.mjs --sample . --results results
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-check-results
+          path: results/
+
+  afdocs:
+    name: afdocs score on the build (soft, trend)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.kit-repo }}
+          ref: ${{ inputs.kit-ref }}
+          path: .kit
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: build/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # TODO: switch to `npm ci` once the kit has a package-lock.json
+      - run: npm install --prefix .kit --no-audit --no-fund
+      - name: Serve the build like GitHub Pages
+        run: |
+          node .kit/checks/lib/site-info.mjs . >> "$GITHUB_ENV"
+          eval "$(node .kit/checks/lib/site-info.mjs .)"
+          node .kit/checks/lib/serve-cli.mjs build "$BASE" 4173 &
+          sleep 2
+      - name: Run afdocs
+        # Content negotiation and cache headers need a real server; skip
+        # them locally. The scheduled live run scores those. Never blocks.
+        continue-on-error: true
+        run: >-
+          npx --yes afdocs@${AFDOCS_VERSION} check "http://localhost:4173${BASE}"
+          --canonical-origin "$LIVE"
+          --sampling deterministic
+          --skip-checks content-negotiation,cache-header-hygiene
+          --network-context ci
+          --format json --score --quiet > afdocs-report.json
+      - name: Record the baseline
+        if: always()
+        run: node .kit/checks/afdocs/summarize.mjs afdocs-report.json --results results --target build
+      - name: Save the afdocs report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: afdocs-report-build
+          path: |
+            afdocs-report.json
+            results/
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [lint, build, kit-checks]
+    if: inputs.deploy && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: build/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/
+      - id: deployment
+        uses: actions/deploy-pages@v4

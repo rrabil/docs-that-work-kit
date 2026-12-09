@@ -1,0 +1,20 @@
+{
+  "name": "docs-that-work-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A starter kit for documentation samples: checks, workflows, and a Docusaurus template.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0"
+  },
+  "scripts": {
+    "check": "node checks/run.mjs",
+    "test": "node --test \"checks/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.9.1"
+  }
+}

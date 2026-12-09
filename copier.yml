@@ -15,6 +15,7 @@ _skip_if_exists:
   - sample.meta.yml
   - narrative.md
   - docs/**
+  - agent-docs.config.yml
 
 sample_id:
   type: str
@@ -50,7 +51,7 @@ generator:
 github_owner:
   type: str
   help: GitHub user or organization that owns the sample repo
-  default: TODO-PLACEHOLDER-OWNER
+  default: rrabil
 
 live_url:
   type: str
@@ -60,7 +61,7 @@ live_url:
 kit_repo:
   type: str
   help: GitHub repo of this kit, as owner/name. The sample's CI calls its workflows.
-  default: TODO-PLACEHOLDER-OWNER/docs-that-work-kit
+  default: rrabil/docs-that-work-kit
 
 kit_ref:
   type: str

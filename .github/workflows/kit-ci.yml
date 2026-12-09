@@ -1,0 +1,105 @@
+# The kit's own CI. Proves the kit works end to end on every pull request:
+#   1. The check tests pass (each check passes on good output, fails on bad).
+#   2. Copier generates a throwaway sample from template/.
+#   3. The sample builds with Docusaurus, passes Vale and every kit check.
+#   4. A deliberately broken copy of the build fails the kit checks.
+#   5. afdocs scores the served build; the JSON report is saved.
+name: Kit CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VALE_VERSION: "3.17.1"
+  AFDOCS_VERSION: "0.24.0"
+  COPIER_VERSION: "9.19.1"
+  SAMPLE: ${{ github.workspace }}/.sandbox/demo-sample
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the kit's dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check tests
+        run: npm test
+
+      - name: Generate a throwaway sample with Copier
+        run: |
+          pip install "copier==${COPIER_VERSION}"
+          copier copy --trust --defaults --vcs-ref HEAD . "$SAMPLE" \
+            -d sample_id=demo-sample \
+            -d title="Demo sample" \
+            -d summary="A throwaway sample that tests the kit: a home page, a quickstart, and agent-ready output." \
+            -d practice="Content Engineering"
+      - name: Build the sample with Docusaurus
+        working-directory: ${{ env.SAMPLE }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Vale on the sample
+        working-directory: ${{ env.SAMPLE }}
+        run: |
+          curl -sSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" | tar -xz -C /usr/local/bin vale
+          vale sync
+          vale docs/ narrative.md README.md
+
+      - name: Kit checks on the sample (must pass)
+        run: node checks/run.mjs --sample "$SAMPLE" --results "$SAMPLE/results"
+
+      - name: Kit checks on a broken copy (must fail)
+        run: |
+          BROKEN="$RUNNER_TEMP/broken-sample"
+          cp -r "$SAMPLE" "$BROKEN"
+          rm "$BROKEN/build/getting-started/index.md"
+          perl -0pi -e 's/<div data-llms-txt-directive.*?<\/div>//s' "$BROKEN/build/index.html"
+          head -c 15000 /dev/zero | tr '\0' 'x' | sed 's/^/- [Padding](https:\/\/rrabil.github.io\/demo-sample\/index.md): /' >> "$BROKEN/build/llms.txt"
+          if node checks/run.mjs --sample "$BROKEN" --results "$BROKEN/results"; then
+            echo "::error::The broken sample passed. A check is not catching its failure."
+            exit 1
+          fi
+          for id in twins page-directives llms-txt-size llms-txt-truncation; do
+            node -e "const r=require('$BROKEN/results/$id.json'); if (r.status!=='fail') { console.error('$id did not fail'); process.exit(1) } console.log('$id failed as expected: ' + r.failures[0])"
+          done
+
+      - name: afdocs on the served build (trend)
+        continue-on-error: true
+        run: |
+          eval "$(node checks/lib/site-info.mjs "$SAMPLE")"
+          node checks/lib/serve-cli.mjs "$SAMPLE/build" "$BASE" 4173 &
+          sleep 2
+          npx --yes "afdocs@${AFDOCS_VERSION}" check "http://localhost:4173${BASE}" \
+            --canonical-origin "$LIVE" \
+            --sampling deterministic \
+            --skip-checks content-negotiation,cache-header-hygiene \
+            --network-context ci \
+            --format json --score --quiet > "$SAMPLE/afdocs-report.json"
+      - name: Record the afdocs baseline
+        if: always()
+        run: node checks/afdocs/summarize.mjs "$SAMPLE/afdocs-report.json" --results "$SAMPLE/results" --target build
+
+      - name: Save the sample build, results, and afdocs report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-sample
+          path: |
+            ${{ env.SAMPLE }}/build/
+            ${{ env.SAMPLE }}/results/
+            ${{ env.SAMPLE }}/afdocs-report.json

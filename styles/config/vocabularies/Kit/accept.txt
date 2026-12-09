@@ -1,0 +1,9 @@
+Docusaurus
+Markdown
+llms
+Copier
+afdocs
+(?i)lychee
+(?i)vale
+Mintlify
+(?i)repo

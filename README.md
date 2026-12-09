@@ -4,7 +4,7 @@ A starter kit for documentation samples.
 
 The kit creates a new documentation sample with standard checks, CI, an agent-readiness suite, a metadata file, and a story-page template already in place. Every sample starts from the kit, so every sample passes the same gates.
 
-> **Status:** skeleton. The folders and files below exist; most checks and workflows are stubs that later build steps fill in. See [Build status](#build-status).
+> **Status:** checks built and tested on fixtures. A full Docusaurus build of a generated sample still needs to run in CI. See [Build status](#build-status).
 
 ## What a sample receives
 
@@ -12,7 +12,7 @@ The kit creates a new documentation sample with standard checks, CI, an agent-re
 2. **Pipeline:** a thin workflow that calls this kit's reusable workflows, so a pipeline fix reaches every sample without a sync.
 3. **Style and link checks:** Vale for prose style and Lychee for broken links.
 4. **Agent-readiness suite:** Markdown twins, `llms.txt`, page directives, a guessed-path probe, and a helpful 404, scoped by generator profile.
-5. **Metadata file** (`sample.meta.yml`) that describes the sample. The portfolio copies it; the sample never knows about the portfolio.
+5. **Metadata file** (`sample.meta.yml`) that describes the sample. The portfolio copies it. The sample never knows about the portfolio.
 6. **Story-page template** (`narrative.md`) for the sample's detail page on the portfolio.
 
 ## Create a sample
@@ -20,10 +20,9 @@ The kit creates a new documentation sample with standard checks, CI, an agent-re
 The kit uses [Copier](https://copier.readthedocs.io/) to create and update samples. Copier asks a few questions, then copies `template/` into a new folder with your answers filled in.
 
 ```powershell
-uvx copier copy --trust <KIT-REPO-URL> my-new-sample
+uvx copier copy --trust gh:rrabil/docs-that-work-kit my-new-sample
 ```
 
-`<KIT-REPO-URL>` is a placeholder until the kit is on GitHub.
 
 ## Repo layout
 
@@ -42,18 +41,30 @@ Every check has an ID, a tier, and a fix. **Hard** failures block a merge. **Sof
 
 | ID | What it checks | Tier | How to fix a failure |
 |---|---|---|---|
-| *(filled in as each check is built)* | | | |
+| `meta-schema` | `sample.meta.yml` has the right shape | Hard | [Fix](docs/remediation.md#meta-schema) |
+| `twins` | Every page has a Markdown twin and an alternate link | Hard | [Fix](docs/remediation.md#twins) |
+| `page-directives` | Every HTML page points agents to `llms.txt` | Hard | [Fix](docs/remediation.md#page-directives) |
+| `twin-links` | Links in twins are absolute and point to `.md` | Hard | [Fix](docs/remediation.md#twin-links) |
+| `llms-txt-coverage` | `llms.txt` lists every page, top pages first | Hard | [Fix](docs/remediation.md#llms-txt-coverage) |
+| `llms-txt-size` | `llms.txt` is under 14,000 characters | Hard | [Fix](docs/remediation.md#llms-txt-size) |
+| `llms-txt-truncation` | `llms.txt` survives an agent fetch intact | Hard | [Fix](docs/remediation.md#llms-txt-truncation) |
+| `guessed-paths` | Commonly guessed paths resolve | Hard (core), soft (rest) | [Fix](docs/remediation.md#guessed-paths) |
+| `helpful-404` | Missing pages return 404 and list top pages | Soft | [Fix](docs/remediation.md#helpful-404) |
+| `afdocs-config` | The afdocs config matches the sample | Soft | [Fix](docs/remediation.md#afdocs-config) |
+| `afdocs-trend` | Records the afdocs score as a trend | Soft | [Fix](docs/remediation.md#afdocs-trend) |
+| `vale` | Prose style | Hard (errors) | [Fix](docs/remediation.md#vale) |
+| `lychee` | Broken links | Soft | [Fix](docs/remediation.md#lychee) |
 
 ## Build status
 
 | Step | Status |
 |---|---|
-| Repo skeleton (Docusaurus only) | Done, awaiting review |
-| Architecture doc, metadata file, schema, schema check | Not started |
-| Shared workflows moved in from the portfolio | Not started |
-| Agent-readiness checks | Not started |
-| `afdocs` config and CI jobs | Not started |
-| Throwaway sample generated and checked | Not started |
+| Repo skeleton (Docusaurus only) | Done |
+| Architecture doc, metadata file, schema, schema check | Done |
+| Shared workflows moved in from the portfolio | Done, not yet run on GitHub |
+| Agent-readiness checks | Done, tested on fixtures |
+| `afdocs` config and CI jobs | Done, not yet run on GitHub |
+| Throwaway sample generated and checked | Generated; full Docusaurus build blocked locally (see the build report) |
 
 ## License
 

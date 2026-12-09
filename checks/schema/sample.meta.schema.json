@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs-that-work-kit/schema/sample.meta.schema.json",
+  "title": "sample.meta.yml",
+  "description": "Facts about one documentation sample. Shape only: the portfolio owns the allowed tag values. Scores and grades never go here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "id", "title", "description", "practice", "type",
+    "years", "role", "audience", "tags", "links", "generator", "origin",
+    "status", "updated", "llms_txt_url", "twin_url_pattern", "top_pages"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 20 },
+    "practice": {
+      "enum": ["Technical Communication", "Knowledge Architecture", "Content Engineering"]
+    },
+    "type": { "type": "string", "minLength": 1 },
+    "years": { "type": "string", "pattern": "^[0-9]{4}([-–][0-9]{4})?$" },
+    "role": { "type": "string", "minLength": 1 },
+    "audience": { "type": "string", "minLength": 1 },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["live"],
+      "properties": {
+        "live": { "$ref": "#/$defs/url" },
+        "repo": { "$ref": "#/$defs/url" },
+        "thumb": { "type": "string", "minLength": 1 },
+        "original": { "$ref": "#/$defs/url" },
+        "archived": { "$ref": "#/$defs/url" }
+      }
+    },
+    "generator": { "type": "string", "minLength": 1 },
+    "origin": { "enum": ["repo", "portfolio"] },
+    "status": { "enum": ["draft", "published", "archived"] },
+    "updated": { "type": "string", "format": "date" },
+    "ai_disclosure": { "type": "string", "minLength": 1 },
+    "llms_txt_url": { "$ref": "#/$defs/url" },
+    "twin_url_pattern": { "type": "string", "pattern": "[{]page[}]" },
+    "top_pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^/" },
+      "uniqueItems": true
+    },
+    "openapi_url": { "$ref": "#/$defs/url" }
+  },
+  "$defs": {
+    "url": { "type": "string", "pattern": "^https?://[^ ]+$" }
+  }
+}

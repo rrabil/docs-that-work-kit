@@ -1,0 +1,7 @@
+# Hosted profile (Mintlify). Planned, not built: the platform builds and
+# serves the site, so build-folder checks become live-URL checks.
+profile: hosted
+status: planned
+generators:
+  - mintlify
+checks: []

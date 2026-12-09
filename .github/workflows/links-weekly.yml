@@ -1,10 +1,63 @@
-# Reusable workflow (stub). Samples call it by reference:
-#   uses: <owner>/docs-that-work-kit/.github/workflows/links-weekly.yml@main
-name: links-weekly
+# Reusable workflow: weekly link check of the published site, moved in
+# from the portfolio's sample-links.yml. Reads the live sitemap, checks
+# every page's links with Lychee, and opens (or updates) one issue labeled
+# "broken-link". The issue closes itself once links pass. Soft tier: it
+# never blocks a deploy.
+name: Links (weekly, live)
+
 on:
   workflow_call:
+
 jobs:
-  stub:
+  links:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - run: echo "Stub. Filled in during build steps 3 to 5."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Read the live sitemap
+        id: pages
+        run: |
+          npm install --no-save --silent yaml@2.9.1
+          LIVE=$(node --input-type=module -e "import {parse} from 'yaml'; import {readFileSync} from 'node:fs'; console.log(parse(readFileSync('sample.meta.yml','utf8')).links.live.replace(/\/$/, ''))")
+          if curl -fsSL --retry 3 --retry-delay 10 "$LIVE/sitemap.xml" -o sitemap.xml; then
+            echo "urls=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed -e 's/<loc>//' -e 's/<\/loc>//' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          else
+            echo "urls=$LIVE/" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --config lychee.toml ${{ steps.pages.outputs.urls }}
+          format: markdown
+          output: lychee-report.md
+          jobSummary: true
+          fail: false
+      - name: Open, update, or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LYCHEE_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          gh label create broken-link --color B60205 \
+            --description "A link on the published sample does not open" 2>/dev/null || true
+          existing=$(gh issue list --label broken-link --state open --json number --jq '.[0].number // empty')
+          if [ "$LYCHEE_EXIT_CODE" != "0" ]; then
+            {
+              echo "A link failed the weekly check on $(date -u +%Y-%m-%d). Fix the link; this issue closes itself on the next passing run."
+              echo
+              echo "Domains in \`lychee.toml\` \`exclude\` are not checked. Verify those by hand."
+              echo
+              cat lychee-report.md
+              echo
+              echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            } > issue-body.md
+            if [ -n "$existing" ]; then gh issue edit "$existing" --body-file issue-body.md
+            else gh issue create --title "Broken link on the published sample" --label broken-link --body-file issue-body.md; fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "All links passed on $(date -u +%Y-%m-%d)."
+          fi

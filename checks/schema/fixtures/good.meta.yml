@@ -1,0 +1,25 @@
+schema_version: 1
+id: api-quickstart
+title: "API quickstart"
+description: "A quickstart for a REST API, written for developers on their first call."
+practice: Technical Communication
+type: Documentation sample
+years: "2026"
+role: Writer and site builder
+audience: Developers new to the API
+tags:
+  - docusaurus
+  - api-documentation
+links:
+  live: https://example.github.io/api-quickstart
+  repo: https://github.com/example/api-quickstart
+generator: docusaurus
+origin: repo
+status: published
+updated: 2026-12-09
+ai_disclosure: Drafted by the author; an AI assistant helped edit.
+llms_txt_url: https://example.github.io/api-quickstart/llms.txt
+twin_url_pattern: "{page}index.md"
+top_pages:
+  - /
+  - /getting-started/
