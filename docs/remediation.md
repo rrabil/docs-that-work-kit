@@ -1,6 +1,6 @@
 # Fix library
 
-How to fix each failure, keyed by check ID. Every row applies to the full profile (Docusaurus on GitHub Pages) unless it says otherwise. Each check's result file links to its row here.
+How to fix each failure, keyed by check ID. Every section applies to the full profile (Docusaurus on GitHub Pages) unless it says otherwise. Each check's result file links to its section here.
 
 **Before you fix anything,** confirm the problem in the built or live output. Some warnings are false alarms.
 
@@ -13,21 +13,34 @@ How to fix each failure, keyed by check ID. Every row applies to the full profil
 **Fix:** read the failure line. It names the field.
 
 - *Missing required field:* add it. See `template/sample.meta.yml.jinja` for an example of every field.
-- *Unknown field:* check the spelling. Scores and grades never go in this file; they belong to the dashboard.
+- *Unknown field:* check the spelling. Scores and grades never go in this file. They belong to the dashboard.
 - *Unknown generator:* use a generator the kit supports (`docusaurus`). A new generator needs a profile in `checks/profiles/` first.
-- *TODO-PLACEHOLDER value:* replace it with the real value. A draft only warns; a published sample fails.
+- *TODO-PLACEHOLDER value:* replace it with the real value. A draft only warns. A published sample fails.
 
 ### twins
 
-**Tier:** hard. **Checks:** every HTML page has a Markdown twin at `<page>/index.md`, a `<link rel="alternate" type="text/markdown">` tag pointing to it, and an `llms.txt` directive line in the twin.
+**Tier:** hard. **Checks:** every HTML page has these three things:
 
-**Fix:** the `docs-that-work` plugin writes all three during `npm run build`. If a page has no twin, check that the page's source is a `.md` or `.mdx` file under `docs/`, that `plugins: ['./plugins/docs-that-work/index.js']` is still in `docusaurus.config.js`, and that the build ran to the end. A page that is not built from Markdown, such as a custom React page under `src/pages/`, gets no twin. Move its content into `docs/`.
+- A Markdown twin at `<page>/index.md`.
+- A `<link rel="alternate" type="text/markdown">` tag that points to the twin.
+- An `llms.txt` directive line in the twin.
+
+**Fix:** the `docs-that-work` plugin writes all three during `npm run build`. If a page has no twin, check these three things:
+
+1. The page's source is a `.md` or `.mdx` file under `docs/`.
+2. `docusaurus.config.js` still has `plugins: ['./plugins/docs-that-work/index.js']`.
+3. The build ran to the end.
+
+A page that Docusaurus does not build from Markdown gets no twin. An example is a custom React page under `src/pages/`. Move its content into `docs/`.
 
 ### page-directives
 
-**Tier:** hard. **Checks:** every HTML page, including `404.html`, has a visually hidden directive near the top of `<body>` that links to `llms.txt` (and to the page's twin), and a `<head>` comment with the same pointers.
+**Tier:** hard. **Checks:** every HTML page, `404.html` included, has two pointers to `llms.txt` and the page's twin:
 
-**Fix:** the plugin adds both. If they are missing, the plugin did not run on that file, or something after the build rewrote the HTML. If the directive is "not near the top," something now sits between `<body>` and the directive; keep the directive as the first element after `<body>`, outside `#__docusaurus`.
+- A visually hidden directive near the top of `<body>`.
+- A comment in `<head>`.
+
+**Fix:** the plugin adds both. If they are missing, the plugin did not run on that file. Or a step after the build changed the HTML. If the directive is "not near the top," something sits between `<body>` and the directive. Make the directive the first element after `<body>`, outside `#__docusaurus`.
 
 ### twin-links
 
@@ -39,13 +52,13 @@ How to fix each failure, keyed by check ID. Every row applies to the full profil
 
 **Tier:** hard (soft for order and descriptions). **Checks:** `llms.txt` lists every page once, as an absolute twin URL that exists in the build. Warns when `top_pages` are not first or an entry has no description.
 
-**Fix:** the plugin writes `llms.txt` from the built pages. A missing or duplicate entry means the file was edited or replaced after the build. For a missing description, add `description:` to the page's front matter. Use the words a reader would search for.
+**Fix:** the plugin writes `llms.txt` from the built pages. A missing or duplicate entry means that a person or a step changed the file after the build. For a missing description, add `description:` to the page's front matter. Use the words a reader would search for.
 
 ### llms-txt-size
 
-**Tier:** hard over 14,000 characters; soft from 11,900. **Checks:** `llms.txt` stays under the budget, so agent tools never cut it.
+**Tier:** hard over 14,000 characters. Soft from 11,900. **Checks:** `llms.txt` stays under the budget, so agent tools never cut it.
 
-**Fix:** shorten page descriptions to one line, and drop pages that do not need to be in the index. Keep `top_pages` short. Do not move pages into `llms-full.txt` to save space; agents rarely read it.
+**Fix:** shorten page descriptions to one line, and drop pages that do not need to be in the index. Keep `top_pages` short. Do not move pages into `llms-full.txt` to save space. Agents rarely read it.
 
 ### llms-txt-truncation
 
@@ -55,9 +68,9 @@ How to fix each failure, keyed by check ID. Every row applies to the full profil
 
 ### guessed-paths
 
-**Tier:** hard for `/llms.txt`, `/sitemap.xml`, `/robots.txt`, each top page, and its twin; soft for common guesses such as `/quickstart/` and `/errors/`.
+**Tier:** hard for `/llms.txt`, `/sitemap.xml`, `/robots.txt`, each top page, and its twin. Soft for common guesses such as `/quickstart/` and `/errors/`.
 
-**Fix:** for a core path, restore the file or page. `sitemap.xml` comes from the classic preset; `robots.txt` lives in `static/`. For a soft path, add the page if the sample covers the topic, or add a redirect page if the topic lives under another name. If the topic does not exist, leave the warning.
+**Fix:** for a core path, restore the file or page. `sitemap.xml` comes from the classic preset. `robots.txt` lives in `static/`. For a soft path, add the page if the sample covers the topic, or add a redirect page if the topic lives under another name. If the topic does not exist, leave the warning.
 
 ### helpful-404
 
@@ -75,13 +88,13 @@ How to fix each failure, keyed by check ID. Every row applies to the full profil
 
 **Tier:** soft, trend only. **Records:** the afdocs score, grade, category scores, counts, zero-weight and skipped checks, and the afdocs, spec, and scoring versions, in `results/afdocs-baseline.json`.
 
-**Fix:** a warning here means the report lacked a field the kit expects. afdocs may have changed its output; check the pinned `AFDOCS_VERSION` in the workflows before you trust the numbers. To raise the score itself, fix by the afdocs check IDs below.
+**Fix:** a warning here means the report lacked a field the kit expects. afdocs may have changed its output. Check the pinned `AFDOCS_VERSION` in the workflows before you trust the numbers. To raise the score itself, fix by the afdocs check IDs below.
 
 ### vale
 
 **Tier:** hard (errors only). **Checks:** prose style in `docs/`, `narrative.md`, and `README.md`, with the Google style.
 
-**Fix:** follow the message Vale prints. Add a product name or term to `styles/config/vocabularies/Sample/accept.txt` only when it is spelled correctly.
+**Fix:** follow the message Vale prints. Add a product name or term to `styles/config/vocabularies/Sample/accept.txt` only when its spelling is correct.
 
 ### lychee
 

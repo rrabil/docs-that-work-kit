@@ -2,4 +2,4 @@ Docusaurus
 Markdown
 llms
 Copier
-repo
+(?i)repo

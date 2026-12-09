@@ -11,7 +11,11 @@ A second static generator joins the full profile when it is chosen (decision K16
 
 ## Full profile
 
-The kit generates the Markdown twins and `llms.txt` (through the `docs-that-work` plugin) and verifies them on the build folder. The HTTP checks run against the build, served locally the way GitHub Pages serves it: folders resolve to `index.html`, `/page` redirects to `/page/`, and missing pages get `404.html` with a 404 status.
+The kit generates the Markdown twins and `llms.txt` (through the `docs-that-work` plugin) and verifies them on the build folder. The HTTP checks run against the build on a local server. The server acts like GitHub Pages:
+
+- A folder address returns its `index.html`.
+- `/page` redirects to `/page/`.
+- A missing page returns `404.html` with a 404 status.
 
 | Check | On pull requests (build) | Weekly (live site) |
 |---|---|---|
@@ -36,10 +40,10 @@ The kit generates the Markdown twins and `llms.txt` (through the `docs-that-work
 
 ### afdocs runs
 
-The kit pins afdocs to one version (`AFDOCS_VERSION` in the workflows) and runs it on Node 22, in its own job, so the sample's build keeps its own Node version.
+The kit pins afdocs to one version. To change it, edit `AFDOCS_VERSION` in the workflows. afdocs runs on Node 22 in its own job, so the sample's build keeps its own Node version.
 
 - **Pull request:** serves the build on port 4173, sets `--canonical-origin` to `links.live`, uses deterministic sampling, and saves the JSON report. Never blocks.
-- **Weekly:** checks the live site with the sample's `agent-docs.config.yml` (curated pages from `top_pages`), saves the JSON report, and records a baseline. Never blocks; a failure of the kit's live checks opens an issue.
+- **Weekly:** checks the live site with the sample's `agent-docs.config.yml` (curated pages from `top_pages`), saves the JSON report, and records a baseline. Never blocks. If the kit's live checks fail, it opens an issue.
 
 The kit's own checks are the gate. The afdocs score is a trend.
 

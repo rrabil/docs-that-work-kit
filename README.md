@@ -12,7 +12,7 @@ The kit creates a new documentation sample with standard checks, CI, an agent-re
 2. **Pipeline:** a thin workflow that calls this kit's reusable workflows, so a pipeline fix reaches every sample without a sync.
 3. **Style and link checks:** Vale for prose style and Lychee for broken links.
 4. **Agent-readiness suite:** Markdown twins, `llms.txt`, page directives, a guessed-path probe, and a helpful 404, scoped by generator profile.
-5. **Metadata file** (`sample.meta.yml`) that describes the sample. The portfolio copies it; the sample never knows about the portfolio.
+5. **Metadata file** (`sample.meta.yml`) that describes the sample. The portfolio copies it. The sample never knows about the portfolio.
 6. **Story-page template** (`narrative.md`) for the sample's detail page on the portfolio.
 
 ## Create a sample

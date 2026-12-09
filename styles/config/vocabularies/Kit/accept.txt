@@ -6,4 +6,4 @@ afdocs
 (?i)lychee
 (?i)vale
 Mintlify
-repo
+(?i)repo

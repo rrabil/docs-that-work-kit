@@ -1,12 +1,12 @@
 # The sample standard
 
-Every sample made from the kit meets these rules. The checks enforce most of them; the rest are writing rules for authors.
+Every sample made from the kit meets these rules. The checks enforce most of them. The rest are writing rules for authors.
 
 ## Tiers
 
 | Tier | Meaning | Examples |
 |---|---|---|
-| **Hard** | Blocks the merge. An agent would be misled or blocked. | Broken build, schema error, missing twin, missing page directive, `llms.txt` over budget, a core guessed path returning 404, a relative link in a twin |
+| **Hard** | Blocks the merge. The problem would mislead or block an agent. | Broken build, schema error, missing twin, missing page directive, `llms.txt` over budget, a core guessed path returning 404, a relative link in a twin |
 | **Soft** | Logged as a trend. Worth watching, not worth blocking. | A dead external link, `llms.txt` near budget, a minor guessed path returning 404, an index entry with no description, the afdocs score |
 
 Every check writes one JSON result file in the same format (see `checks/lib/results.mjs`). The dashboard format is still open, so that file is the one place to change it.
@@ -21,7 +21,7 @@ Every check writes one JSON result file in the same format (see `checks/lib/resu
 ## Agent readiness
 
 - Every page has a Markdown twin at `<page>/index.md`, with its front matter kept.
-- Every HTML page points to `llms.txt` and its twin in three ways: a `<link rel="alternate">` tag, a head comment, and a visually hidden directive right after `<body>`.
+- Every HTML page points to `llms.txt` and its twin in three ways. It has a `<link rel="alternate">` tag, a head comment, and a visually hidden directive right after `<body>`.
 - Links in twins are absolute and point to other pages' twins.
 - `llms.txt` lists every page once, with `top_pages` first, and stays under 14,000 characters.
 - The core paths (`/llms.txt`, `/sitemap.xml`, `/robots.txt`, and every top page) resolve.

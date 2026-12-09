@@ -1,6 +1,6 @@
 # Checks
 
-Check scripts shared by every workflow. Each check reads a sample's build, source, or live site, writes one JSON result through `lib/results.mjs`, and fails the run only if it is a hard check.
+Every workflow uses the check scripts in this folder. Each check reads a sample's build, source, or live site. It writes one JSON result through `lib/results.mjs`. Only a hard check can fail the run.
 
 ## Run them
 

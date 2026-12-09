@@ -52,7 +52,7 @@ flowchart LR
   P --> O4["JSON-LD, twins, llms.txt<br/>machine-readable"]
 ```
 
-The portfolio pulls a copy of each sample's `sample.meta.yml` from the sample's default branch, records the commit it came from, and runs the kit's schema check on the copy. A sample never pushes to the portfolio.
+The portfolio copies each sample's `sample.meta.yml` from the sample's default branch. It records the commit that the copy came from. Then it runs the kit's schema check on the copy. A sample never pushes to the portfolio.
 
 ## Metadata map
 
