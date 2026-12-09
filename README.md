@@ -20,10 +20,9 @@ The kit creates a new documentation sample with standard checks, CI, an agent-re
 The kit uses [Copier](https://copier.readthedocs.io/) to create and update samples. Copier asks a few questions, then copies `template/` into a new folder with your answers filled in.
 
 ```powershell
-uvx copier copy --trust <KIT-REPO-URL> my-new-sample
+uvx copier copy --trust gh:rrabil/docs-that-work-kit my-new-sample
 ```
 
-`<KIT-REPO-URL>` is a placeholder until the kit is on GitHub.
 
 ## Repo layout
 
