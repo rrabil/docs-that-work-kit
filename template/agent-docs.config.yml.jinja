@@ -1,0 +1,21 @@
+# afdocs settings for the scheduled run against the live site. The kit
+# pins the afdocs version in its workflows. The pull request run serves
+# the build locally and passes its own flags instead.
+url: {{ live_url }}/
+
+# Checks this host cannot pass, each with its reason (see the kit's
+# docs/generator-profiles.md). Use skipChecks, not an include list, so new
+# afdocs checks still run.
+skipChecks:
+  # GitHub Pages cannot return Markdown for an Accept: text/markdown
+  # request. The twins and page directives cover the same need.
+  - content-negotiation
+
+options:
+  # Score the same pages every run, so scores compare over time. Keep
+  # this list in step with top_pages in sample.meta.yml.
+  samplingStrategy: curated
+
+pages:
+  - {{ live_url }}/
+  - {{ live_url }}/getting-started/

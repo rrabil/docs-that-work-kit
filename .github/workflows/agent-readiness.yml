@@ -1,10 +1,79 @@
-# Reusable workflow (stub). Samples call it by reference:
-#   uses: <owner>/docs-that-work-kit/.github/workflows/agent-readiness.yml@main
-name: agent-readiness
+# Reusable workflow: check the published site the way an outside agent
+# sees it. Runs the kit's live checks (llms.txt size and truncation,
+# guessed paths, helpful 404) and a full afdocs score. Call it on a
+# schedule from the sample. Never blocks a merge: a problem opens or
+# updates one GitHub issue, which closes itself once checks pass.
+name: Agent readiness (live)
+
 on:
   workflow_call:
+    inputs:
+      kit-repo:
+        type: string
+        required: true
+      kit-ref:
+        type: string
+        default: main
+
+env:
+  AFDOCS_VERSION: "0.24.0"
+
 jobs:
-  stub:
+  live:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - run: echo "Stub. Filled in during build steps 3 to 5."
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.kit-repo }}
+          ref: ${{ inputs.kit-ref }}
+          path: .kit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --prefix .kit
+      - name: Kit checks against the live site
+        id: kit
+        continue-on-error: true
+        run: node .kit/checks/run.mjs --sample . --live --results results
+      - name: afdocs against the live site (trend)
+        continue-on-error: true
+        # Uses the sample's agent-docs.config.yml: curated top pages and
+        # the skip list with reasons.
+        run: npx --yes afdocs@${AFDOCS_VERSION} check --config agent-docs.config.yml --network-context ci --format json --score --quiet > afdocs-report.json
+      - name: Record the baseline
+        if: always()
+        run: |
+          eval "$(node .kit/checks/lib/site-info.mjs .)"
+          node .kit/checks/afdocs/summarize.mjs afdocs-report.json --results results --target "$LIVE"
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-readiness-live
+          path: |
+            afdocs-report.json
+            results/
+      - name: Open, update, or close the issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIT_OUTCOME: ${{ steps.kit.outcome }}
+        run: |
+          gh label create agent-readiness --color 5319E7 \
+            --description "The live agent-readiness check found a problem" 2>/dev/null || true
+          existing=$(gh issue list --label agent-readiness --state open --json number --jq '.[0].number // empty')
+          if [ "$KIT_OUTCOME" != "success" ]; then
+            {
+              echo "The live agent-readiness check failed on $(date -u +%Y-%m-%d). See the kit's fix library (docs/remediation.md) for each check ID. This issue closes itself on the next passing run."
+              echo
+              echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            } > issue-body.md
+            if [ -n "$existing" ]; then gh issue edit "$existing" --body-file issue-body.md
+            else gh issue create --title "Live agent-readiness check failed" --label agent-readiness --body-file issue-body.md; fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "All live agent-readiness checks passed on $(date -u +%Y-%m-%d)."
+          fi

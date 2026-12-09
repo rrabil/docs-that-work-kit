@@ -1,0 +1,52 @@
+# Full profile: static generators. The kit builds and verifies the twins
+# and llms.txt, so every check runs on the build folder. Checks marked
+# with live: true also run against the published site on a schedule.
+profile: full
+generators:
+  - docusaurus
+
+checks:
+  - {id: meta-schema, live: false}
+  - {id: twins, live: false}
+  - {id: page-directives, live: false}
+  - {id: twin-links, live: false}
+  - {id: llms-txt-coverage, live: false}
+  - {id: llms-txt-size, live: true}
+  - {id: llms-txt-truncation, live: true}
+  - {id: guessed-paths, live: true}
+  - {id: helpful-404, live: true}
+  - {id: afdocs-config, live: false}
+
+thresholds:
+  # Hard limit (K15): under 14,000 characters, the smallest cutoff in the
+  # Mintlify study rounded down. Soft warning from 85% of the budget.
+  llms_txt_budget: 14000
+  llms_txt_warn_at: 11900
+  # The smallest cutoff the Mintlify study saw an agent tool apply.
+  agent_fetch_cutoff: 14321
+  # A directive counts as "near the top" if it starts within this many
+  # characters after <body>.
+  directive_near_top_chars: 2000
+
+# Paths agents commonly guess (Mintlify study). Core paths and every
+# top_pages entry are hard; the rest are soft.
+guessed_paths:
+  core:
+    - /llms.txt
+    - /sitemap.xml
+    - /robots.txt
+  common:
+    - /quickstart/
+    - /authentication/
+    - /rate-limits/
+    - /errors/
+    - /pagination/
+    - /openapi.json
+    - /sitemap-index.xml
+    - /search/
+
+# afdocs checks a static host cannot pass, with the reason. See
+# docs/generator-profiles.md.
+afdocs_skip:
+  - id: content-negotiation
+    reason: GitHub Pages cannot return Markdown for an Accept text/markdown request. Twins and directives cover the same need.

@@ -3,3 +3,9 @@ results/
 .tmp/
 # Throwaway samples generated while testing the kit
 /.sandbox/
+
+# Design notes kept out of the repo on purpose
+/START-HERE.md
+/docs-that-work-kit-framework-draft9.md
+.tmp-kit-install.log
+styles/Google/

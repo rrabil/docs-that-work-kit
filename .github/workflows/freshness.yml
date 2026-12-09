@@ -1,10 +1,15 @@
-# Reusable workflow (stub). Samples call it by reference:
-#   uses: <owner>/docs-that-work-kit/.github/workflows/freshness.yml@main
-name: freshness
+# Reusable workflow (planned, not built). Twins and llms.txt cannot go
+# stale: the docs-that-work plugin regenerates them in every build, and the
+# kit checks verify them. What is left for this workflow is AGENTS.md
+# freshness (its file map drifting from the real repo). Build it when a
+# sample shows that drift.
+name: Freshness (planned)
+
 on:
   workflow_call:
+
 jobs:
-  stub:
+  planned:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Stub. Filled in during build steps 3 to 5."
+      - run: echo "Planned. Twins and llms.txt freshness is covered by the build plugin and the kit checks."
