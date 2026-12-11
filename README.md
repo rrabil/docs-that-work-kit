@@ -8,7 +8,7 @@ The kit creates a new documentation sample with standard checks, CI, an agent-re
 
 ## What a sample receives
 
-1. **Scaffold** for the chosen generator. Docusaurus is the only generator today.
+1. **Scaffold** for the chosen generator. Copier makes Docusaurus samples. For MkDocs, you add the kit to an existing site (see [Add the kit to an MkDocs site](#add-the-kit-to-an-mkdocs-site)).
 2. **Pipeline:** a thin workflow that calls this kit's reusable workflows, so a pipeline fix reaches every sample without a sync.
 3. **Style and link checks:** Vale for prose style and Lychee for broken links.
 4. **Agent-readiness suite:** Markdown twins, `llms.txt`, page directives, a guessed-path probe, and a helpful 404, scoped by generator profile.
@@ -23,12 +23,17 @@ The kit uses [Copier](https://copier.readthedocs.io/) to create and update sampl
 uvx copier copy --trust gh:rrabil/docs-that-work-kit my-new-sample
 ```
 
+## Add the kit to an MkDocs site
+
+Copier does not make MkDocs samples yet. To add the kit to an MkDocs site that already exists, follow [`generators/mkdocs/README.md`](generators/mkdocs/README.md). You copy one hook file into the site, add a `sample.meta.yml`, and switch the site's workflow to call the kit's workflows.
+
 
 ## Repo layout
 
 | Path | What it holds |
 |---|---|
 | `copier.yml` | The questions Copier asks when it creates a sample, plus update rules |
+| `generators/` | Files for generators that Copier does not scaffold yet (MkDocs) |
 | `docs/` | The standard, architecture, generator profiles, narrative guide, and fix library |
 | `.github/workflows/` | Reusable workflows that samples call by reference |
 | `checks/` | Check scripts shared by all workflows |
@@ -64,7 +69,8 @@ Every check has an ID, a tier, and a fix. **Hard** failures block a merge. **Sof
 | Shared workflows moved in from the portfolio | Done, not yet run on GitHub |
 | Agent-readiness checks | Done, tested on fixtures |
 | `afdocs` config and CI jobs | Done, not yet run on GitHub |
-| Throwaway sample generated and checked | Generated; full Docusaurus build blocked locally (see the build report) |
+| Throwaway sample generated and checked | Done in the kit's CI |
+| MkDocs support (hook, profile, workflow, CI fixture) | Done. First sample: the game design document site |
 
 ## License
 

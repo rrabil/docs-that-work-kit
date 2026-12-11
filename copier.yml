@@ -43,7 +43,7 @@ practice:
 
 generator:
   type: str
-  help: Site generator. Docusaurus is the only one the kit supports today.
+  help: Site generator. Copier makes Docusaurus samples only. To add the kit to an MkDocs site, see generators/mkdocs/README.md.
   choices:
     - docusaurus
   default: docusaurus

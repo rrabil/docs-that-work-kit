@@ -1,0 +1,8 @@
+url: https://example.github.io/mkdocs-fixture/
+skipChecks:
+  - content-negotiation
+options:
+  samplingStrategy: curated
+pages:
+  - https://example.github.io/mkdocs-fixture/
+  - https://example.github.io/mkdocs-fixture/getting-started/

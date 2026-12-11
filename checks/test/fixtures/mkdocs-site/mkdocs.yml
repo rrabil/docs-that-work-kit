@@ -1,0 +1,17 @@
+# A small MkDocs site that tests the kit's MkDocs hook in the kit's own CI.
+site_name: MkDocs fixture
+site_url: https://example.github.io/mkdocs-fixture/
+nav:
+  - Home: index.md
+  - Get started: getting-started.md
+  - Reference: reference/settings.md
+theme:
+  name: material
+markdown_extensions:
+  - attr_list
+  - toc:
+      permalink: true
+# The hook lives in the kit. A real sample keeps a copy at
+# hooks/docs_that_work.py.
+hooks:
+  - ../../../../generators/mkdocs/docs_that_work.py

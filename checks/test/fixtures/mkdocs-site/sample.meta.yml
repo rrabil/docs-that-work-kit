@@ -1,0 +1,23 @@
+schema_version: 1
+id: mkdocs-fixture
+title: "MkDocs fixture"
+description: "A three-page MkDocs site that tests the kit's MkDocs hook and checks."
+practice: Content Engineering
+type: Test fixture
+years: "2026"
+role: Kit maintainer
+audience: Kit maintainers
+tags:
+  - mkdocs
+links:
+  live: https://example.github.io/mkdocs-fixture
+generator: mkdocs
+origin: repo
+status: draft
+updated: 2026-12-11
+ai_disclosure: Written with an AI assistant.
+llms_txt_url: https://example.github.io/mkdocs-fixture/llms.txt
+twin_url_pattern: "{page}index.md"
+top_pages:
+  - /
+  - /getting-started/

@@ -83,7 +83,7 @@ Scores and grades never go in `sample.meta.yml`. They belong to the dashboard.
 
 ```mermaid
 flowchart LR
-  S["docs/*.md<br/>sample.meta.yml"] --> B["docusaurus build"]
+  S["docs/*.md<br/>sample.meta.yml"] --> B["docusaurus build<br/>or mkdocs build"]
   B --> H["HTML pages<br/>with directives"]
   B --> W["Markdown twins<br/>page/index.md"]
   B --> L["llms.txt<br/>top pages first"]
@@ -91,4 +91,4 @@ flowchart LR
   H & W & L & N --> K["Kit checks<br/>write results/*.json"]
 ```
 
-The `docs-that-work` plugin in each sample makes the twins, the page directives, `llms.txt`, and the 404 page list during the build. The kit's checks read the finished build. They never import the plugin, so a bug in the plugin cannot hide from them.
+In a Docusaurus sample, the `docs-that-work` plugin makes the twins, the page directives, `llms.txt`, and the 404 page list during the build. In an MkDocs sample, the `docs_that_work.py` hook does the same work. The kit's checks read the finished build. They never import the plugin or the hook, so a bug in either cannot hide from them.

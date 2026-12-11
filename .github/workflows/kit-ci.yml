@@ -103,3 +103,52 @@ jobs:
             ${{ env.SAMPLE }}/build/
             ${{ env.SAMPLE }}/results/
             ${{ env.SAMPLE }}/afdocs-report.json
+
+  # The same proof for MkDocs: build the fixture site with the kit's
+  # MkDocs hook, pass every kit check, then fail on a broken copy.
+  mkdocs:
+    runs-on: ubuntu-latest
+    env:
+      FIXTURE: checks/test/fixtures/mkdocs-site
+      OUT: ${{ github.workspace }}/.sandbox/mkdocs-sample
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the kit's dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build the fixture with MkDocs and the kit's hook
+        run: |
+          pip install -r "$FIXTURE/requirements.txt"
+          mkdocs build --strict -f "$FIXTURE/mkdocs.yml" --site-dir "$OUT/build"
+          cp "$FIXTURE/sample.meta.yml" "$FIXTURE/agent-docs.config.yml" "$OUT/"
+
+      - name: Kit checks on the fixture (must pass)
+        run: node checks/run.mjs --sample "$OUT" --results "$OUT/results"
+
+      - name: Kit checks on a broken copy (must fail)
+        run: |
+          BROKEN="$RUNNER_TEMP/broken-mkdocs"
+          cp -r "$OUT" "$BROKEN"
+          rm "$BROKEN/build/getting-started/index.md"
+          perl -0pi -e 's/<div data-llms-txt-directive.*?<\/div>//s' "$BROKEN/build/index.html"
+          sed -i 's#(https://example.github.io/mkdocs-fixture/index.md)#(../index.md)#' "$BROKEN/build/reference/settings/index.md"
+          if node checks/run.mjs --sample "$BROKEN" --results "$BROKEN/results"; then
+            echo "::error::The broken MkDocs build passed. A check is not catching its failure."
+            exit 1
+          fi
+          for id in twins page-directives twin-links; do
+            node -e "const r=require('$BROKEN/results/$id.json'); if (r.status!=='fail') { console.error('$id did not fail'); process.exit(1) } console.log('$id failed as expected: ' + r.failures[0])"
+          done
+
+      - name: Save the fixture build and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mkdocs-fixture
+          path: ${{ env.OUT }}/
