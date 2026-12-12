@@ -4,6 +4,7 @@
 profile: full
 generators:
   - docusaurus
+  - mkdocs
 
 checks:
   - {id: meta-schema, live: false}

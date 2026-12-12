@@ -1,4 +1,4 @@
-# Reusable workflow: lint, link-check, build, run the kit's checks, score
+# Reusable workflow: lint, link-check, build (Docusaurus or MkDocs), run the kit's checks, score
 # with afdocs, and deploy to GitHub Pages. Moved in from the portfolio's
 # pages.yml. A sample calls it from a thin workflow:
 #
@@ -31,6 +31,10 @@ on:
         description: Node version for the build. afdocs always runs on Node 22.
         type: string
         default: "20"
+      python-version:
+        description: Python version for an MkDocs build
+        type: string
+        default: "3.12"
       deploy:
         description: Deploy to GitHub Pages after a push to main
         type: boolean
@@ -49,7 +53,8 @@ jobs:
       - name: Install Vale
         run: curl -sSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" | tar -xz -C /usr/local/bin vale
       - run: vale sync
-      - run: vale docs/ narrative.md README.md
+      # narrative.md is optional: a sample adopted into the kit may not have one.
+      - run: vale docs/ README.md $(ls narrative.md 2>/dev/null)
 
   links:
     name: Links (Lychee, soft)
@@ -66,13 +71,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # The generator in sample.meta.yml picks the build steps. Every
+      # generator writes its output to build/, so the later jobs are the same.
+      - name: Read the generator from sample.meta.yml
+        id: gen
+        run: echo "name=$(sed -n 's/^generator:[[:space:]]*//p' sample.meta.yml | tr -d "\"' \r")" >> "$GITHUB_OUTPUT"
+
+      # Docusaurus
+      - if: steps.gen.outputs.name == 'docusaurus'
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node-version }}
       # A new sample has no package-lock.json until its first `npm install`
       # is committed. Use the lockfile when it exists.
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      - run: npm run build
+      - if: steps.gen.outputs.name == 'docusaurus'
+        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - if: steps.gen.outputs.name == 'docusaurus'
+        run: npm run build
+
+      # MkDocs. The sample's hooks/docs_that_work.py makes the twins and
+      # llms.txt during the build. --strict fails on broken internal links.
+      - if: steps.gen.outputs.name == 'mkdocs'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+      - if: steps.gen.outputs.name == 'mkdocs'
+        run: pip install -r requirements.txt
+      - if: steps.gen.outputs.name == 'mkdocs'
+        run: mkdocs build --strict --site-dir build
+
+      - name: Stop on an unknown generator
+        if: steps.gen.outputs.name != 'docusaurus' && steps.gen.outputs.name != 'mkdocs'
+        run: |
+          echo "::error::sample.meta.yml names generator '${{ steps.gen.outputs.name }}'. This workflow builds docusaurus and mkdocs."
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: site-build

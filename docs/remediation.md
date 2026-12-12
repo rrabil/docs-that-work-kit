@@ -1,6 +1,6 @@
 # Fix library
 
-How to fix each failure, keyed by check ID. Every section applies to the full profile (Docusaurus on GitHub Pages) unless it says otherwise. Each check's result file links to its section here.
+How to fix each failure, keyed by check ID. Every section applies to the full profile (Docusaurus or MkDocs on GitHub Pages) unless it says otherwise. Each check's result file links to its section here.
 
 **Before you fix anything,** confirm the problem in the built or live output. Some warnings are false alarms.
 
@@ -14,7 +14,7 @@ How to fix each failure, keyed by check ID. Every section applies to the full pr
 
 - *Missing required field:* add it. See `template/sample.meta.yml.jinja` for an example of every field.
 - *Unknown field:* check the spelling. Scores and grades never go in this file. They belong to the dashboard.
-- *Unknown generator:* use a generator the kit supports (`docusaurus`). A new generator needs a profile in `checks/profiles/` first.
+- *Unknown generator:* use a generator the kit supports (`docusaurus` or `mkdocs`). A new generator needs a profile in `checks/profiles/` first.
 - *TODO-PLACEHOLDER value:* replace it with the real value. A draft only warns. A published sample fails.
 
 ### twins
@@ -33,6 +33,12 @@ How to fix each failure, keyed by check ID. Every section applies to the full pr
 
 A page that Docusaurus does not build from Markdown gets no twin. An example is a custom React page under `src/pages/`. Move its content into `docs/`.
 
+**MkDocs:** the `docs_that_work.py` hook writes all three during `mkdocs build`. If a page has no twin, check these three things:
+
+1. `mkdocs.yml` still has `hooks: [hooks/docs_that_work.py]`.
+2. `mkdocs.yml` has `site_url` set, and `use_directory_urls` is not `false`.
+3. `sample.meta.yml` is in the same folder as `mkdocs.yml`.
+
 ### page-directives
 
 **Tier:** hard. **Checks:** every HTML page, `404.html` included, has two pointers to `llms.txt` and the page's twin:
@@ -40,13 +46,13 @@ A page that Docusaurus does not build from Markdown gets no twin. An example is 
 - A visually hidden directive near the top of `<body>`.
 - A comment in `<head>`.
 
-**Fix:** the plugin adds both. If they are missing, the plugin did not run on that file. Or a step after the build changed the HTML. If the directive is "not near the top," something sits between `<body>` and the directive. Make the directive the first element after `<body>`, outside `#__docusaurus`.
+**Fix:** the plugin adds both. If they are missing, the plugin did not run on that file. Or a step after the build changed the HTML. If the directive is "not near the top," something sits between `<body>` and the directive. Make the directive the first element after `<body>`, outside `#__docusaurus`. In MkDocs, the hook adds both to every page and to `404.html`.
 
 ### twin-links
 
 **Tier:** hard. **Checks:** links in twins are absolute, and links to other pages on the site point to their `.md` twins.
 
-**Fix:** in the page source, link to other pages by their file, for example `[Get started](./getting-started.md)`. The plugin turns that into the absolute twin URL. A link the plugin cannot resolve (a relative link without `.md`) stays as written and fails here. Images and other files keep their links.
+**Fix:** in the page source, link to other pages by their file, for example `[Get started](./getting-started.md)`. The plugin turns that into the absolute twin URL. A link the plugin cannot resolve (a relative link without `.md`) stays as written and fails here. In Docusaurus, links to images and other files keep their relative links and fail here (a known gap). In MkDocs, the hook makes them absolute URLs.
 
 ### llms-txt-coverage
 

@@ -4,14 +4,14 @@ Generators differ in what you can test. A static site generator hands you a buil
 
 | Profile | Generators | Status | Config |
 |---|---|---|---|
-| Full | Docusaurus | Built | `checks/profiles/full.yml` |
+| Full | Docusaurus, MkDocs | Built | `checks/profiles/full.yml` |
 | Hosted | Mintlify | Planned | `checks/profiles/hosted.yml` |
 
-A second static generator joins the full profile when it is chosen (decision K16, deferred).
+MkDocs is the second static generator in the full profile. The checks read only the build folder, so they are the same for both generators.
 
 ## Full profile
 
-The kit generates the Markdown twins and `llms.txt` (through the `docs-that-work` plugin) and verifies them on the build folder. The HTTP checks run against the build on a local server. The server acts like GitHub Pages:
+The kit generates the Markdown twins and `llms.txt` and verifies them on the build folder. Docusaurus samples use the `docs-that-work` plugin. MkDocs samples use the `docs_that_work.py` hook. The HTTP checks run against the build on a local server. The server acts like GitHub Pages:
 
 - A folder address returns its `index.html`.
 - `/page` redirects to `/page/`.
@@ -46,6 +46,20 @@ The kit pins afdocs to one version. To change it, edit `AFDOCS_VERSION` in the w
 - **Weekly:** checks the live site with the sample's `agent-docs.config.yml` (curated pages from `top_pages`), saves the JSON report, and records a baseline. Never blocks. If the kit's live checks fail, it opens an issue.
 
 The kit's own checks are the gate. The afdocs score is a trend.
+
+### Docusaurus and MkDocs compared
+
+| Item | Docusaurus | MkDocs |
+|---|---|---|
+| Makes the twins, directives, and `llms.txt` | `plugins/docs-that-work/index.js` | `hooks/docs_that_work.py` (copy of `generators/mkdocs/docs_that_work.py`) |
+| Build command in CI | `npm run build` | `mkdocs build --strict --site-dir build` |
+| Dependencies | `package.json` | `requirements.txt` |
+| Page description for `llms.txt` | `description` in front matter | `description` in front matter |
+| Links to images and other files in twins | Stay as written (known gap) | Become absolute URLs |
+| `robots.txt` | `static/robots.txt` | Written by the hook, unless `docs/robots.txt` exists |
+| Created by Copier | Yes | No. Add the kit to an existing site. |
+
+The reusable workflow reads `generator` from `sample.meta.yml` and picks the build steps. Each generator writes its output to `build/`, so the later jobs are the same.
 
 ## Hosted profile (planned)
 

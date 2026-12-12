@@ -2,7 +2,7 @@
   "name": "docs-that-work-kit",
   "version": "0.1.0",
   "private": true,
-  "description": "A starter kit for documentation samples: checks, workflows, and a Docusaurus template.",
+  "description": "A starter kit for documentation samples: checks, workflows, a Docusaurus template, and an MkDocs hook.",
   "license": "MIT",
   "type": "module",
   "engines": {
