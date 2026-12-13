@@ -1,0 +1,16 @@
+# A small Quarto site that tests the kit's "Use with AI" extension in the
+# kit's own CI. The extension lives in the kit; CI copies it into
+# _extensions/ before it renders this site.
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Quarto fixture"
+  site-url: https://example.github.io/quarto-fixture/
+  llms-txt: true
+
+filters:
+  - use-with-ai
+# Show only the first three options.
+use-with-ai: [copy-markdown, view-markdown, view-llms-txt]

@@ -4,7 +4,7 @@ Files that add the kit to an MkDocs site. Copier does not make MkDocs samples ye
 
 | File | What it does |
 |---|---|
-| `docs_that_work.py` | An MkDocs hook. During `mkdocs build`, it writes the Markdown twins, the page directives, `llms.txt`, the top-page list on `404.html`, and a default `robots.txt`. |
+| `docs_that_work.py` | An MkDocs hook. During `mkdocs build`, it writes the Markdown twins, the page directives, `llms.txt`, the top-page list on `404.html`, and a default `robots.txt`. It can also add the "Use with AI" menu to each page. |
 
 The kit's CI builds a small MkDocs site with this hook on every pull request. The site is in `checks/test/fixtures/mkdocs-site/`.
 
@@ -43,9 +43,32 @@ The kit's CI builds a small MkDocs site with this hook on every pull request. Th
     node <kit>/checks/run.mjs --sample .
     ```
 
+## Add the Use with AI menu
+
+The menu is optional. It puts a "Use with AI" button next to each page title. For what the menu does, see [`menu/README.md`](../../menu/README.md).
+
+1. Copy `menu/use-with-ai.js` and `menu/use-with-ai.css` from the kit to the site's `hooks/` folder, next to `docs_that_work.py`.
+2. Add this to `mkdocs.yml`:
+
+    ```yaml
+    extra:
+      use_with_ai: true
+    ```
+
+    To show fewer options, give a list of option IDs. This example shows the first three options:
+
+    ```yaml
+    extra:
+      use_with_ai: [copy-markdown, view-markdown, view-llms-txt]
+    ```
+
+3. Build the site. The hook copies the two menu files to `assets/use-with-ai/` in the build, and adds the menu to each page.
+
+If the menu files are not next to the hook, the build stops with an error that names the missing files.
+
 ## Update the hook
 
-The sample keeps a copy of the hook. When the kit's hook changes, copy it again. The kit's checks find a stale or broken copy, because they read the build output, not the hook.
+The sample keeps a copy of the hook. When the kit's hook changes, copy it again. When the kit's menu changes, copy `use-with-ai.js` and `use-with-ai.css` again. The kit's checks find a stale or broken copy, because they read the build output, not the hook.
 
 ## Known limits
 

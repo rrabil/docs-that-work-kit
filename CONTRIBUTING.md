@@ -10,6 +10,7 @@ This page explains how to change the Docs That Work Kit itself. To create a samp
 - **Every check needs four things:** an ID, a tier (hard or soft), a README line, and a row in [`docs/remediation.md`](docs/remediation.md).
 - **Prove every check fails.** Add a known-bad fixture and confirm the check rejects it before you rely on it.
 - **Use a real YAML parser** anywhere code reads metadata.
+- **Change the menu in `menu/` only.** Then copy `use-with-ai.js` and `use-with-ai.css` to each adapter folder. `npm test` fails when a copy is different from `menu/`. See [`menu/README.md`](menu/README.md#change-the-menu).
 - **Write results in one place.** Checks write results only through `checks/lib/results.mjs`, so the result format can change in one file.
 
 ## Workflow

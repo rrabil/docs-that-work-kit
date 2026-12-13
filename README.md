@@ -14,6 +14,7 @@ The kit creates a new documentation sample with standard checks, CI, an agent-re
 4. **Agent-readiness suite:** Markdown twins, `llms.txt`, page directives, a guessed-path probe, and a helpful 404, scoped by generator profile.
 5. **Metadata file** (`sample.meta.yml`) that describes the sample. The portfolio copies it. The sample never knows about the portfolio.
 6. **Story-page template** (`narrative.md`) for the sample's detail page on the portfolio.
+7. **"Use with AI" menu** next to each page title. Readers can copy the page as Markdown, open the Markdown version or `llms.txt`, or open the page in ChatGPT or Claude. See [`menu/README.md`](menu/README.md). The menu works with Docusaurus, MkDocs, and Quarto. Mintlify sites have their own menu.
 
 ## Create a sample
 
@@ -33,7 +34,8 @@ Copier does not make MkDocs samples yet. To add the kit to an MkDocs site that a
 | Path | What it holds |
 |---|---|
 | `copier.yml` | The questions Copier asks when it creates a sample, plus update rules |
-| `generators/` | Files for generators that Copier does not scaffold yet (MkDocs) |
+| `generators/` | Files for generators that Copier does not scaffold yet (MkDocs, Quarto) |
+| `menu/` | The "Use with AI" menu: one script and one style sheet that every adapter copies |
 | `docs/` | The standard, architecture, generator profiles, narrative guide, and fix library |
 | `.github/workflows/` | Reusable workflows that samples call by reference |
 | `checks/` | Check scripts shared by all workflows |
@@ -71,6 +73,7 @@ Every check has an ID, a tier, and a fix. **Hard** failures block a merge. **Sof
 | `afdocs` config and CI jobs | Done, not yet run on GitHub |
 | Throwaway sample generated and checked | Done in the kit's CI |
 | MkDocs support (hook, profile, workflow, CI fixture) | Done. First sample: the game design document site |
+| "Use with AI" menu (MkDocs, Docusaurus, Quarto adapters, CI fixtures) | Done. Samples: the game design document site, the portfolio, and the interactive storytelling report |
 
 ## License
 

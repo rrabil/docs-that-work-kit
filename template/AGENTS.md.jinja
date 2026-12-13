@@ -15,7 +15,8 @@ It is a documentation sample made from the Docs That Work Kit. The kit's reusabl
 | `docs/` | The pages. Each page becomes an HTML page and a Markdown twin. |
 | `sample.meta.yml` | Facts about the sample. The site title, description, and live URL come from here. |
 | `narrative.md` | Draft of the sample's story page for the portfolio |
-| `plugins/docs-that-work/` | Builds the Markdown twins, page directives, `llms.txt`, and the 404 page list |
+| `plugins/docs-that-work/` | Builds the Markdown twins, page directives, `llms.txt`, and the 404 page list. Supplies the "Use with AI" menu. |
+| `src/theme/MDXComponents.js` | Puts the "Use with AI" menu next to each page title |
 | `.github/workflows/ci.yml` | Calls the kit's reusable workflows |
 
 ## Rules
@@ -24,6 +25,7 @@ It is a documentation sample made from the Docs That Work Kit. The kit's reusabl
 - Link to other pages by their `.md` file, for example `[Get started](./getting-started.md)`.
 - Keep limits and exceptions on the page where a reader needs them.
 - Never put scores or grades in `sample.meta.yml`.
+- The `useWithAI` option in `docusaurus.config.js` sets the "Use with AI" menu. `true` shows all five options. A list shows only those options, in that order. `false` removes the menu.
 - Do not edit files that Copier manages without a reason. `copier update` brings kit changes in as a reviewable diff.
 
 ## Commands
