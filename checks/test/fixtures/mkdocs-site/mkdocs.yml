@@ -15,3 +15,6 @@ markdown_extensions:
 # hooks/docs_that_work.py.
 hooks:
   - ../../../../generators/mkdocs/docs_that_work.py
+# The kit's "Use with AI" menu, with three of its five options.
+extra:
+  use_with_ai: [copy-markdown, view-markdown, view-llms-txt]

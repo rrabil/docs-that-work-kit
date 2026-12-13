@@ -1,0 +1,8 @@
+---
+title: "Guide"
+description: "A second page, with its own menu mount point."
+---
+
+<div data-use-with-ai></div>
+
+The menu sits here, not in the title block.

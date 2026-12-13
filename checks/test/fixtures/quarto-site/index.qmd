@@ -1,0 +1,6 @@
+---
+title: "Quarto fixture"
+description: "Home page of the Quarto fixture."
+---
+
+The menu sits in the title block, at the right.

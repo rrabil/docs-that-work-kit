@@ -9,3 +9,4 @@ results/
 /docs-that-work-kit-framework-draft9.md
 .tmp-kit-install.log
 styles/Google/
+__pycache__/

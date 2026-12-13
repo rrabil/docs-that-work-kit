@@ -17,12 +17,17 @@
  *      `top_pages` from sample.meta.yml first, then every other page.
  *   4. Gives the 404 page its list of top pages (see
  *      src/theme/NotFound/Content), so a wrong guess still leads somewhere.
+ *   5. Optional: supplies the kit's "Use with AI" page menu as
+ *      @theme/UseWithAI. Turn it on with the plugin option
+ *      `useWithAI: true`, or give a list of option IDs. The sample's
+ *      src/theme/MDXComponents.js puts it beside each page title.
  *
  * The kit's checks verify this output independently. They never import
  * this file, so a bug here cannot hide itself.
  */
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {parse} from 'yaml';
 
 export const HTML_DIRECTIVE_MARKER = 'data-llms-txt-directive';
@@ -34,8 +39,25 @@ const VISUALLY_HIDDEN =
 
 const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
-/** @param {import('@docusaurus/types').LoadContext} context */
-export default function docsThatWork(context) {
+/** The menu's option IDs. Keep in step with theme/UseWithAI/use-with-ai.js. */
+const MENU_OPTIONS = ['copy-markdown', 'view-markdown', 'view-llms-txt', 'open-chatgpt', 'open-claude'];
+
+/** `useWithAI` option: false (off), true (all options), or a list of option IDs. */
+function menuSetting(value) {
+  if (!value) return false;
+  if (value === true) return [...MENU_OPTIONS];
+  if (!Array.isArray(value)) throw new Error('docs-that-work: useWithAI must be true or a list of option IDs.');
+  const unknown = value.filter((id) => !MENU_OPTIONS.includes(id));
+  if (unknown.length) throw new Error(`docs-that-work: unknown useWithAI option(s): ${unknown.join(', ')}. Use: ${MENU_OPTIONS.join(', ')}.`);
+  return [...value];
+}
+
+/**
+ * @param {import('@docusaurus/types').LoadContext} context
+ * @param {{useWithAI?: boolean | string[]}} [options]
+ */
+export default function docsThatWork(context, options = {}) {
+  const useWithAI = menuSetting(options.useWithAI);
   const {siteDir, siteConfig} = context;
   const meta = parse(readFileSync(path.join(siteDir, 'sample.meta.yml'), 'utf8'));
   const baseUrl = siteConfig.baseUrl; // always starts and ends with "/"
@@ -156,6 +178,10 @@ export default function docsThatWork(context) {
   return {
     name: 'docs-that-work',
 
+    getThemePath() {
+      return path.join(path.dirname(fileURLToPath(import.meta.url)), 'theme');
+    },
+
     async allContentLoaded({allContent, actions}) {
       const docsPlugin = allContent['docusaurus-plugin-content-docs']?.default;
       // @ts-ignore: the docs plugin's content shape
@@ -175,7 +201,7 @@ export default function docsThatWork(context) {
         const doc = docs.find((d) => d.permalink === permalink);
         return {permalink, title: doc ? doc.title : p};
       });
-      actions.setGlobalData({topPages, llmsTxtUrl});
+      actions.setGlobalData({topPages, llmsTxtUrl, useWithAI});
     },
 
     async postBuild({outDir}) {

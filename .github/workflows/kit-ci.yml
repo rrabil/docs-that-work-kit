@@ -4,6 +4,8 @@
 #   3. The sample builds with Docusaurus, passes Vale and every kit check.
 #   4. A deliberately broken copy of the build fails the kit checks.
 #   5. afdocs scores the served build; the JSON report is saved.
+#   6. The "Use with AI" menu is on the built pages (Docusaurus, MkDocs,
+#      and Quarto).
 name: Kit CI
 
 on:
@@ -53,6 +55,9 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: The Use with AI menu is on the sample's pages
+        working-directory: ${{ env.SAMPLE }}
+        run: grep -q 'class="uwa-docusaurus"' build/getting-started/index.html
       - name: Vale on the sample
         working-directory: ${{ env.SAMPLE }}
         run: |
@@ -131,6 +136,14 @@ jobs:
       - name: Kit checks on the fixture (must pass)
         run: node checks/run.mjs --sample "$OUT" --results "$OUT/results"
 
+      - name: The Use with AI menu is on the fixture's pages
+        run: |
+          page="$OUT/build/getting-started/index.html"
+          grep -q 'data-use-with-ai data-options="copy-markdown,view-markdown,view-llms-txt"' "$page"
+          grep -q 'assets/use-with-ai/use-with-ai.js' "$page"
+          cmp menu/use-with-ai.js "$OUT/build/assets/use-with-ai/use-with-ai.js"
+          cmp menu/use-with-ai.css "$OUT/build/assets/use-with-ai/use-with-ai.css"
+
       - name: Kit checks on a broken copy (must fail)
         run: |
           BROKEN="$RUNNER_TEMP/broken-mkdocs"
@@ -152,3 +165,30 @@ jobs:
         with:
           name: mkdocs-fixture
           path: ${{ env.OUT }}/
+
+  # The "Use with AI" extension for Quarto: render a small site with it
+  # and confirm each page gets the menu and Quarto's Markdown output.
+  quarto:
+    runs-on: ubuntu-latest
+    env:
+      FIXTURE: checks/test/fixtures/quarto-site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.9.36"
+      - name: Render the fixture with the kit's extension
+        run: |
+          mkdir -p "$FIXTURE/_extensions"
+          cp -r generators/quarto/_extensions/use-with-ai "$FIXTURE/_extensions/"
+          quarto render "$FIXTURE"
+      - name: The Use with AI menu and its Markdown files are in the output
+        run: |
+          site="$FIXTURE/_site"
+          for page in index guide; do
+            test -f "$site/$page.llms.md"
+            grep -q 'data-use-with-ai' "$site/$page.html"
+            grep -q "markdownUrl:\"$page.llms.md\"" "$site/$page.html"
+            grep -q 'quarto-contrib/use-with-ai-1.0.0/use-with-ai.js' "$site/$page.html"
+          done
+          test -f "$site/llms.txt"

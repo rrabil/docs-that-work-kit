@@ -28,6 +28,10 @@ During the build it:
      wrong guess still leads somewhere.
   6. Writes a robots.txt that allows all agents and names the sitemap,
      unless the sample has its own docs/robots.txt.
+  7. Optional: adds the kit's "Use with AI" menu to each page. Turn it
+     on in mkdocs.yml with `extra: {use_with_ai: true}`, or give a list
+     of option IDs. It needs use-with-ai.js and use-with-ai.css next to
+     this file (copy them from the kit's menu/ folder).
 
 Needs: MkDocs 1.4 or later, `site_url` set, and `use_directory_urls`
 left on (the default). sample.meta.yml must sit next to mkdocs.yml.
@@ -42,7 +46,9 @@ import html as html_lib
 import logging
 import posixpath
 import re
+import shutil
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 from mkdocs.exceptions import PluginError
@@ -74,6 +80,20 @@ HAS_EXTENSION = re.compile(r"\.[a-z0-9]+$", re.I)
 HEADERLINK = re.compile(r'(<a class="headerlink"[^>]*>)(?:&para;|¶|#)(</a>)')
 HEADERLINK_STYLE = '<style>.headerlink:empty::after{content:"\\00B6"}</style>'
 
+# "Use with AI" menu (kit menu/ folder). The option IDs must match
+# use-with-ai.js.
+MENU_FILES = ("use-with-ai.js", "use-with-ai.css")
+MENU_OPTIONS = ("copy-markdown", "view-markdown", "view-llms-txt", "open-chatgpt", "open-claude")
+MENU_MARKER = "data-use-with-ai"
+# Put the menu at the right of the page title. Material's "edit" icon
+# floats right too; the menu sits to its left.
+MENU_STYLE = (
+    "<style>.uwa-mkdocs{float:right;margin:.3rem 0 .5rem 1rem}"
+    "@media screen and (max-width:44.9844em){.uwa-mkdocs{float:none;display:block;margin:0 0 .8rem}}</style>"
+)
+# Material's instant navigation swaps pages without a page load.
+MENU_REMOUNT = "<script>window.document$&&document$.subscribe(function(){window.UseWithAI&&UseWithAI.mountAll()})</script>"
+
 # Build state, reset at the start of each build (mkdocs serve rebuilds).
 _state: dict = {}
 
@@ -91,7 +111,64 @@ def on_config(config, **kwargs):
     root = site_url if site_url.endswith("/") else site_url + "/"
     _state.clear()
     _state.update(meta=meta, root=root, llms=root + "llms.txt", pages=[], docs_dir=config["docs_dir"])
+    _state["menu"] = _menu_settings(config)
     return config
+
+
+def _menu_settings(config) -> dict | None:
+    """Read `extra.use_with_ai` from mkdocs.yml. Return None when it is off."""
+    value = (config.get("extra") or {}).get("use_with_ai")
+    if not value:
+        return None
+    if value is True:
+        options = list(MENU_OPTIONS)
+    elif isinstance(value, list):
+        options = [str(v) for v in value]
+    elif isinstance(value, dict) and value.get("options"):
+        options = [str(v) for v in value["options"]]
+    elif isinstance(value, dict):
+        options = list(MENU_OPTIONS)
+    else:
+        raise PluginError("docs_that_work: extra.use_with_ai must be true or a list of option IDs.")
+    unknown = [o for o in options if o not in MENU_OPTIONS]
+    if unknown:
+        raise PluginError(f"docs_that_work: unknown use_with_ai option(s): {', '.join(unknown)}. Use: {', '.join(MENU_OPTIONS)}.")
+    # A sample keeps the files next to its copy of the hook. Inside the
+    # kit, they are in menu/.
+    here = Path(__file__).parent
+    for folder in (here, here.parent.parent / "menu"):
+        if all((folder / f).is_file() for f in MENU_FILES):
+            break
+    else:
+        raise PluginError(
+            f"docs_that_work: use_with_ai is on, but {' and '.join(MENU_FILES)} are not next to the hook in {here}. "
+            "Copy them from the kit's menu/ folder."
+        )
+    base = urlsplit(_state["root"]).path  # "/" or "/base/"
+    return {"options": options, "src": folder, "assets": f"{base}assets/use-with-ai/"}
+
+
+def _add_menu(html: str, twin: str) -> str:
+    menu = _state.get("menu")
+    if not menu or MENU_MARKER in html:
+        return html
+    mount = (
+        f'<div class="uwa-mkdocs" {MENU_MARKER} data-options="{",".join(menu["options"])}" '
+        f'data-markdown-url="{twin}" data-llms-url="{_state["llms"]}"></div>'
+    )
+    h1 = re.search(r"<h1[\s>]", html, re.I)
+    article = re.search(r"<article[^>]*>", html, re.I)
+    if h1:
+        html = html[: h1.start()] + mount + html[h1.start():]
+    elif article:
+        html = html[: article.end()] + mount + html[article.end():]
+    else:
+        log.warning("docs_that_work: a page has no <h1> or <article>, so it has no Use with AI menu.")
+        return html
+    head = f'<link rel="stylesheet" href="{menu["assets"]}use-with-ai.css">{MENU_STYLE}'
+    html = re.sub(r"</head>", head + "</head>", html, count=1, flags=re.I)
+    script = f'<script src="{menu["assets"]}use-with-ai.js" defer></script>{MENU_REMOUNT}'
+    return re.sub(r"</body>", script + "</body>", html, count=1, flags=re.I)
 
 
 def _twin_url(page_url: str) -> str:
@@ -126,6 +203,7 @@ def on_post_page(output, page, config, **kwargs):
     output, n = HEADERLINK.subn(r"\1\2", output)
     if n:
         output = re.sub(r"</head>", HEADERLINK_STYLE + "</head>", output, count=1, flags=re.I)
+    output = _add_menu(output, _twin_url(url))
     return _add_html_pointers(output, _twin_url(url))
 
 
@@ -285,4 +363,10 @@ def on_post_build(config, **kwargs):
     if not robots.exists():  # a docs/robots.txt in the sample wins
         robots.write_text(f"User-agent: *\nAllow: /\n\nSitemap: {_state['root']}sitemap.xml\n", encoding="utf-8")
     (site_dir / "llms.txt").write_text(_build_llms_txt(), encoding="utf-8")
+    menu = _state.get("menu")
+    if menu:
+        out = site_dir / "assets" / "use-with-ai"
+        out.mkdir(parents=True, exist_ok=True)
+        for name in MENU_FILES:
+            shutil.copyfile(menu["src"] / name, out / name)
     log.info(f"docs_that_work: published {len(_state['pages'])} Markdown twin(s), page directives, and llms.txt.")

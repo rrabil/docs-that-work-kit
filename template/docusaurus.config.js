@@ -53,8 +53,11 @@ const config = {
   themes: ['@docusaurus/theme-mermaid'],
 
   // Builds the agent-readiness layer: Markdown twins, page directives,
-  // llms.txt, and the page list on the 404 page.
-  plugins: ['./plugins/docs-that-work/index.js'],
+  // llms.txt, and the page list on the 404 page. `useWithAI` adds the
+  // "Use with AI" menu beside each page title: true shows all five
+  // options, or list the ones to show, for example
+  // ['copy-markdown', 'view-markdown', 'view-llms-txt'].
+  plugins: [['./plugins/docs-that-work/index.js', {useWithAI: true}]],
 
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */

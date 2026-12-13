@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use with AI menu: demo</title>
+  <link rel="stylesheet" href="use-with-ai.css">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 52rem; }
+    .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin: 2rem 0 10rem; }
+    h2 { margin: 0; font-size: 1.1rem; }
+    .dark-demo { background: #16181d; color: #e6e8ee; padding: 1rem 1.5rem; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Use with AI menu: demo</h1>
+  <p>Serve this folder from a local web server, for example <code>npx http-server menu</code>. "Copy as Markdown" copies <code>demo-page.md</code>.</p>
+
+  <div class="row">
+    <h2>Default: all five options</h2>
+    <div data-use-with-ai data-markdown-url="demo-page.md" data-llms-url="demo-page.md"></div>
+  </div>
+
+  <div class="row">
+    <h2>The first three options</h2>
+    <div data-use-with-ai data-options="copy-markdown,view-markdown,view-llms-txt" data-markdown-url="demo-page.md" data-llms-url="demo-page.md"></div>
+  </div>
+
+  <div class="row">
+    <h2>One option: a plain button</h2>
+    <div data-use-with-ai data-options="view-markdown" data-markdown-url="demo-page.md"></div>
+  </div>
+
+  <div class="row dark dark-demo">
+    <h2>Dark mode</h2>
+    <div data-use-with-ai data-markdown-url="demo-page.md" data-llms-url="demo-page.md"></div>
+  </div>
+
+  <script src="use-with-ai.js"></script>
+</body>
+</html>
