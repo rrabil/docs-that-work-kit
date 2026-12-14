@@ -18,6 +18,7 @@ It is a documentation sample made from the Docs That Work Kit. The kit's reusabl
 | `plugins/docs-that-work/` | Builds the Markdown twins, page directives, `llms.txt`, and the 404 page list. Supplies the "Use with AI" menu. |
 | `src/theme/MDXComponents.js` | Puts the "Use with AI" menu next to each page title |
 | `.github/workflows/ci.yml` | Calls the kit's reusable workflows |
+| `.claude/settings.json` | Turns on the `docs` and `dev` plugins from the shared skills library, [rrabil/skills](https://github.com/rrabil/skills). Other agents can use `npx skills add rrabil/skills`. |
 
 ## Rules
 
@@ -27,6 +28,11 @@ It is a documentation sample made from the Docs That Work Kit. The kit's reusabl
 - Never put scores or grades in `sample.meta.yml`.
 - The `useWithAI` option in `docusaurus.config.js` sets the "Use with AI" menu. `true` shows all five options. A list shows only those options, in that order. `false` removes the menu.
 - Do not edit files that Copier manages without a reason. `copier update` brings kit changes in as a reviewable diff.
+
+## Skills
+
+- Before a push, use the `precheck` skill. It runs the same checks as `.github/workflows/ci.yml`.
+- To review pages, use `docs-review`. To check pages for AI readers, use `ai-readiness`.
 
 ## Commands
 
