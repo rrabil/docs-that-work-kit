@@ -39,7 +39,7 @@ Copier does not make MkDocs samples yet. To add the kit to an MkDocs site that a
 | `docs/` | The standard, architecture, generator profiles, narrative guide, and fix library |
 | `.github/workflows/` | Reusable workflows that samples call by reference |
 | `checks/` | Check scripts shared by all workflows |
-| `skills/` | Claude Code skills that act on a sample (none yet) |
+| `skills/` | A pointer to the shared skills library, [rrabil/skills](https://github.com/rrabil/skills). The kit keeps no skills. |
 | `template/` | What a new sample receives |
 
 ## Checks

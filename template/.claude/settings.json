@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "rrabil-skills": {
+      "source": { "source": "github", "repo": "rrabil/skills" }
+    }
+  },
+  "enabledPlugins": {
+    "docs@rrabil-skills": true,
+    "dev@rrabil-skills": true
+  }
+}
