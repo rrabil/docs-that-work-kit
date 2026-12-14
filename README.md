@@ -1,12 +1,8 @@
 # Docs That Work Kit
 
-A starter kit for documentation samples.
+A starter kit for documentation projects and samples. It creates a new documentation site with standard checks, CI, an agent-readiness suite, a metadata file, and a story-page template already in place. Every sample or site starts from the kit, so every one passes the same gates.
 
-The kit creates a new documentation sample with standard checks, CI, an agent-readiness suite, a metadata file, and a story-page template already in place. Every sample starts from the kit, so every sample passes the same gates.
-
-> **Status:** checks built and tested on fixtures. A full Docusaurus build of a generated sample still needs to run in CI. See [Build status](#build-status).
-
-## What a sample receives
+## What a docs site or sample receives
 
 1. **Scaffold** for the chosen generator. Copier makes Docusaurus samples. For MkDocs, you add the kit to an existing site (see [Add the kit to an MkDocs site](#add-the-kit-to-an-mkdocs-site)).
 2. **Pipeline:** a thin workflow that calls this kit's reusable workflows, so a pipeline fix reaches every sample without a sync.
@@ -16,7 +12,7 @@ The kit creates a new documentation sample with standard checks, CI, an agent-re
 6. **Story-page template** (`narrative.md`) for the sample's detail page on the portfolio.
 7. **"Use with AI" menu** next to each page title. Readers can copy the page as Markdown, open the Markdown version or `llms.txt`, or open the page in ChatGPT or Claude. See [`menu/README.md`](menu/README.md). The menu works with Docusaurus, MkDocs, and Quarto. Mintlify sites have their own menu.
 
-## Create a sample
+## Create a new site or sample
 
 The kit uses [Copier](https://copier.readthedocs.io/) to create and update samples. Copier asks a few questions, then copies `template/` into a new folder with your answers filled in.
 
