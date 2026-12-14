@@ -1,6 +1,6 @@
 /**
  * llms-txt-size (hard over budget, soft near it): llms.txt stays under the
- * character budget (K15: under 14,000), so agent tools that cut long
+ * character budget (under 14,000), so agent tools that cut long
  * files never cut it.
  */
 

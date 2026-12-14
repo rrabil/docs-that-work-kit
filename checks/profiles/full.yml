@@ -19,7 +19,7 @@ checks:
   - {id: afdocs-config, live: false}
 
 thresholds:
-  # Hard limit (K15): under 14,000 characters, the smallest cutoff in the
+  # Hard limit: under 14,000 characters, the smallest cutoff in the
   # Mintlify study rounded down. Soft warning from 85% of the budget.
   llms_txt_budget: 14000
   llms_txt_warn_at: 11900

@@ -1,6 +1,6 @@
 # Generator profiles
 
-Generators differ in what you can test. A static site generator hands you a build folder. A hosted platform builds and serves the site itself, so you can test only your source files and the live URL. The `generator` field in `sample.meta.yml` picks a profile, and the check runner runs only that profile's checks. An unknown generator fails with a clear message, so a new generator can't slip in untested.
+Generators differ in what you can test. A static site generator hands you a build folder. A hosted platform builds and serves the site itself, so you can test only your source files and the live URL. The `generator` field in `sample.meta.yml` picks a profile, and the check runner runs only that profile's checks. An unknown generator fails with a clear message, so a new generator cannot slip in untested.
 
 | Profile | Generators | Status | Config |
 |---|---|---|---|
@@ -36,7 +36,7 @@ The kit generates the Markdown twins and `llms.txt` and verifies them on the bui
 | **Server-side redirects** | Redirect pages, when a sample needs them |
 | **Agent traffic logs** | None. Out of scope for samples. |
 
-`cache-header-hygiene` passes on GitHub Pages (`max-age=600`), so the live run keeps it. The pull request run skips it and `content-negotiation`, because a local server can't answer either the way the real host does.
+`cache-header-hygiene` passes on GitHub Pages (`max-age=600`), so the live run keeps it. The pull request run skips it and `content-negotiation`, because a local server cannot answer either the way the real host does.
 
 ### afdocs runs
 

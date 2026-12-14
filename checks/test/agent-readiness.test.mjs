@@ -36,7 +36,7 @@ test('the plugin writes what the checks expect', async () => {
   const llms = readFileSync(path.join(build, 'llms.txt'), 'utf8');
   assert.match(llms, /## Start here\n\n- \[Fixture sample\]\(https:\/\/example\.github\.io\/fixture-sample\/index\.md\)/);
   const twin = readFileSync(path.join(build, 'index.md'), 'utf8');
-  assert.match(twin, /^---\ntitle: Fixture sample/); // front matter kept (K28)
+  assert.match(twin, /^---\ntitle: Fixture sample/); // front matter kept
   assert.match(twin, /\[Get started\]\(https:\/\/example\.github\.io\/fixture-sample\/getting-started\/index\.md\)/);
   assert.match(twin, /\[reference\]\(https:\/\/example\.github\.io\/fixture-sample\/reference\/index\.md\)/);
   assert.match(twin, /\[left alone\]\(\.\/in-code\.md\)/); // code untouched
