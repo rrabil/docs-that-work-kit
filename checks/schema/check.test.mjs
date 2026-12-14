@@ -23,7 +23,7 @@ test('rejects a missing required field', () => {
   assert.match(r.failures.join('\n'), /Missing required field `practice`/);
 });
 
-test('rejects a score in the metadata (K12)', () => {
+test('rejects a score in the metadata', () => {
   const r = withChange((m) => (m.afdocs_score = 87));
   assert.match(r.failures.join('\n'), /Unknown field `afdocs_score`/);
 });
@@ -38,7 +38,7 @@ test('rejects tags that are not a list of strings', () => {
   assert.match(r.failures.join('\n'), /tags` must be array/);
 });
 
-test('accepts any tag value (the portfolio owns the vocabulary, K23)', () => {
+test('accepts any tag value (the portfolio owns the vocabulary)', () => {
   assert.deepEqual(withChange((m) => (m.tags = ['anything-at-all'])).failures, []);
 });
 

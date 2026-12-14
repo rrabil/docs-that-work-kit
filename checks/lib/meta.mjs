@@ -1,4 +1,4 @@
-/** Reads sample.meta.yml with a real YAML parser (K19). */
+/** Reads sample.meta.yml with a real YAML parser. */
 import {readFileSync, existsSync} from 'node:fs';
 import {parseDocument} from 'yaml';
 

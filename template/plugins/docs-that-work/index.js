@@ -7,7 +7,7 @@
  * never go stale. After the build, it:
  *
  *   1. Publishes each doc's Markdown source as a twin at <route>/index.md.
- *      The twin keeps its YAML front matter (K28), gets an llms.txt
+ *      The twin keeps its YAML front matter, gets an llms.txt
  *      directive line after the front matter, and has its internal links
  *      rewritten to absolute twin URLs (…/page/index.md).
  *   2. Adds three pointers to each HTML page, so an agent that lands on

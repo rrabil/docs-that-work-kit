@@ -1,6 +1,6 @@
 /**
  * meta-schema (hard): sample.meta.yml has the right shape.
- * Shape only. The portfolio owns the allowed tag values (K23).
+ * Shape only. The portfolio owns the allowed tag values.
  * Also fails a published sample that still has TODO-PLACEHOLDER values,
  * and a generator that has no profile.
  */
