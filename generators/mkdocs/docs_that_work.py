@@ -202,7 +202,9 @@ def on_post_page(output, page, config, **kwargs):
     )
     output, n = HEADERLINK.subn(r"\1\2", output)
     if n:
-        output = re.sub(r"</head>", HEADERLINK_STYLE + "</head>", output, count=1, flags=re.I)
+        # A function, not a string: re.sub reads "\\00B6" in a replacement
+        # string as an octal escape, and the page would show "B6".
+        output = re.sub(r"</head>", lambda m: HEADERLINK_STYLE + m.group(0), output, count=1, flags=re.I)
     output = _add_menu(output, _twin_url(url))
     return _add_html_pointers(output, _twin_url(url))
 
