@@ -32,7 +32,7 @@ Copier does not make MkDocs samples yet. To add the kit to an MkDocs site that a
 | `copier.yml` | The questions Copier asks when it creates a sample, plus update rules |
 | `generators/` | Files for generators that Copier does not scaffold yet (MkDocs, Quarto) |
 | `menu/` | The "Use with AI" menu: one script and one style sheet that every adapter copies |
-| `docs/` | The standard, architecture, generator profiles, narrative guide, and fix library |
+| `docs/` | The standard, architecture, generator profiles, narrative guide, fix library, and polish checklist |
 | `.github/workflows/` | Reusable workflows that samples call by reference |
 | `checks/` | Check scripts shared by all workflows |
 | `skills/` | A pointer to the shared skills library, [rrabil/skills](https://github.com/rrabil/skills). The kit keeps no skills. |

@@ -137,6 +137,8 @@ The menu has its own light and dark colors. To use the site's colors, set these 
 
 The menu finds dark mode in Material for MkDocs, Docusaurus, and Quarto.
 
+For MkDocs sites with the Material theme, the kit has a ready style sheet that sets these variables and matches the theme's text size and corners. See [Match the Material theme](../generators/mkdocs/README.md#match-the-material-theme).
+
 ## Accessibility
 
 - The button and each option work with a keyboard. Use the arrow keys to move, Enter to select, and Esc to close.

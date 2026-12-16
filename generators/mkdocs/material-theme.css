@@ -1,0 +1,56 @@
+/*
+ * Docs That Work: optional style sheet for MkDocs sites that use the
+ * Material theme. It makes the kit's additions look like part of the theme.
+ * Tested with mkdocs-material 9 on the game design document sample.
+ *
+ * To use it, copy this file to docs/stylesheets/ and add it to mkdocs.yml:
+ *
+ *   extra_css:
+ *     - stylesheets/material-theme.css
+ *
+ * Keep the kit's hook and menu files unchanged. These rules override them.
+ */
+
+/* Heading links: show Material's link icon on hover, not the pilcrow (¶).
+   The kit's hook leaves each heading link empty and draws its symbol in
+   CSS, so this rule replaces that symbol. */
+.md-typeset .headerlink:empty::after {
+  content: "";
+  display: inline-block;
+  width: .75em;
+  height: .75em;
+  vertical-align: -.05em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* "Use with AI" menu: use the theme's colors, text the size of the page
+   text, and the theme's square corners. The menu's own text is 14px, which
+   looks small next to Material's 16px page text. */
+.uwa {
+  --uwa-text: var(--md-default-fg-color);
+  --uwa-muted: var(--md-default-fg-color--light);
+  --uwa-bg: var(--md-default-bg-color);
+  --uwa-border: var(--md-default-fg-color--lighter);
+  --uwa-hover: var(--md-accent-fg-color--transparent);
+  --uwa-focus: var(--md-accent-fg-color);
+}
+.md-typeset .uwa { font-size: .8rem; }
+.uwa .uwa-trigger { padding: .35rem .65rem; gap: .4rem; border-radius: .2rem; font-weight: 400; }
+.uwa .uwa-trigger svg { width: 18px; height: 18px; }
+.uwa .uwa-trigger .uwa-chevron { width: 15px; height: 15px; }
+.uwa .uwa-trigger:hover,
+.uwa.uwa-open .uwa-trigger { color: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); }
+.uwa .uwa-menu,
+.uwa .uwa-item,
+.uwa .uwa-icon { border-radius: .2rem; }
+.uwa .uwa-item:hover { color: var(--md-accent-fg-color); }
+
+/* Line up the menu button and the edit (pencil) icon with the middle of
+   a one-line page title. Without this, they sit about 3px low. They center
+   on the title's full line box, and that box has room below the letters
+   for descenders such as "g" and "y". These values go with the button
+   size above. If you change the size, check the alignment again. */
+.md-content .uwa-mkdocs { margin-top: 0; }
+.md-content .md-content__button { margin-top: .275rem; }

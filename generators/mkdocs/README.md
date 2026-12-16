@@ -5,6 +5,7 @@ Files that add the kit to an MkDocs site. Copier does not make MkDocs samples ye
 | File | What it does |
 |---|---|
 | `docs_that_work.py` | An MkDocs hook. During `mkdocs build`, it writes the Markdown twins, the page directives, `llms.txt`, the top-page list on `404.html`, and a default `robots.txt`. It can also add the "Use with AI" menu to each page. |
+| `material-theme.css` | Optional. Makes the heading links and the "Use with AI" menu match the Material theme. See [Match the Material theme](#match-the-material-theme). |
 
 The kit's CI builds a small MkDocs site with this hook on every pull request. The site is in `checks/test/fixtures/mkdocs-site/`.
 
@@ -65,6 +66,28 @@ The menu is optional. It puts a "Use with AI" button next to each page title. Fo
 3. Build the site. The hook copies the two menu files to `assets/use-with-ai/` in the build, and adds the menu to each page.
 
 If the menu files are not next to the hook, the build stops with an error that names the missing files.
+
+## Match the Material theme
+
+This step is optional. `material-theme.css` makes the kit's additions look like part of the Material theme:
+
+- Headings show Material's link icon on hover, not the pilcrow (¶).
+- The "Use with AI" button uses the theme's colors, corners, and text size.
+- The button and the edit (pencil) icon line up with the middle of a one-line page title.
+
+1. Copy `material-theme.css` to `docs/stylesheets/` in the site's repo.
+2. Add it to `mkdocs.yml`:
+
+    ```yaml
+    extra_css:
+      - stylesheets/material-theme.css
+    ```
+
+3. Build the site. Look at a page with a one-line title and a page with a two-line title. Look at both in light mode and in dark mode.
+
+Do not edit the kit's hook or menu files to change the look. Put overrides in a style sheet, so that you can copy new versions of the kit's files without losing them.
+
+For more checks before you publish, see [`docs/polish-checklist.md`](../../docs/polish-checklist.md).
 
 ## Update the hook
 

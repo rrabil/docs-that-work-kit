@@ -15,7 +15,7 @@ This page explains how to change the Docs That Work Kit itself. To create a samp
 
 ## Workflow
 
-1. Create a branch.
+1. Create a branch. Give it a name that says what changes, for example `polish-checklist-and-material-styles`.
 2. Make the change and run `npm test` from the repo root.
 3. Open a pull request. Richard reviews and merges.
 
