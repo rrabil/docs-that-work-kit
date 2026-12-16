@@ -5,7 +5,7 @@ A starter kit for documentation projects and samples. It creates a new documenta
 ## What a docs site or sample receives
 
 1. **Scaffold** for the chosen generator. Copier makes Docusaurus samples. For MkDocs, you add the kit to an existing site (see [Add the kit to an MkDocs site](#add-the-kit-to-an-mkdocs-site)).
-2. **Pipeline:** a thin workflow that calls this kit's reusable workflows, so a pipeline fix reaches every sample without a sync.
+2. **Pipeline:** a thin workflow that calls this kit's reusable workflows, so a pipeline fix reaches every sample without a sync See [the build and check pipeline](docs/architecture.md#the-build-and-check-pipeline).
 3. **Style and link checks:** Vale for prose style and Lychee for broken links.
 4. **Agent-readiness suite:** Markdown twins, `llms.txt`, page directives, a guessed-path probe, and a helpful 404, scoped by generator profile.
 5. **Metadata file** (`sample.meta.yml`) that describes the sample. The portfolio copies it. The sample never knows about the portfolio.

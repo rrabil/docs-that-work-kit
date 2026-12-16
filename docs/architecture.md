@@ -79,6 +79,41 @@ Three kinds of place hold metadata:
 
 Scores and grades never go in `sample.meta.yml`. They belong to the dashboard.
 
+## The build and check pipeline
+
+Every sample runs the same pipeline. The kit's reusable workflow `build-and-check.yml` defines it. A sample calls the workflow from a thin workflow of its own.
+
+```mermaid
+flowchart LR
+  SRC["Markdown in Git<br/>Plain text. Every change is a commit."]
+  subgraph PIPE["Gated pipeline"]
+    direction TB
+    L["1. Lint (Vale)<br/>blocks"] --> LC["2. Link check (Lychee)<br/>reports only"]
+    LC --> B["3. Build (Docusaurus or MkDocs)<br/>blocks"]
+    B --> K["4. Kit checks<br/>blocks"]
+    K --> A["5. Agent score (afdocs)<br/>reports only"]
+    A --> D["6. Deploy (GitHub Pages)<br/>blocks"]
+  end
+  SRC --> PIPE
+  PIPE --> P["For people<br/>Web page"]
+  PIPE --> G["For agents<br/>Markdown twin + llms.txt"]
+  classDef soft stroke-dasharray:4 3,fill:#f4f5f6,color:#555
+  class LC,A soft
+```
+
+A step that blocks stops the deploy when it fails. A step that reports only (dashed box) saves its results and never stops the deploy.
+
+- **Lint** fails on Vale errors.
+- **Link check** reports broken links.
+- **Build** fails when the generator fails. The workflow builds `docusaurus` and `mkdocs` samples and stops on any other generator. Quarto sites get only the "Use with AI" menu, so they do not use this pipeline.
+- **Kit checks** fail on a hard check. Soft checks report only.
+- **Agent score** runs afdocs on the build and records a trend.
+- **Deploy** runs only after a push to `main`.
+
+The diagram shows the steps in a line to keep the order simple. In the workflow, Lint, Link check, and Build run at the same time. Kit checks and Agent score start after Build. Deploy waits for Lint, Build, and Kit checks. It does not wait for Link check or Agent score.
+
+The build makes two outputs. People read the web pages. Agents read the Markdown twins and `llms.txt`. A second workflow, `agent-readiness.yml`, checks the live site on a schedule. It never blocks a merge. It opens one GitHub issue when a check fails.
+
 ## Inside a sample build
 
 ```mermaid
