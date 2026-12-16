@@ -8,3 +8,5 @@ afdocs
 Mintlify
 (?i)repos?
 (?i)config
+pilcrow
+subgraphs?
