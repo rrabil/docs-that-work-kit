@@ -58,19 +58,6 @@ Every check has an ID, a tier, and a fix. **Hard** failures block a merge. **Sof
 | `vale` | Prose style | Hard (errors) | [Fix](docs/remediation.md#vale) |
 | `lychee` | Broken links | Soft | [Fix](docs/remediation.md#lychee) |
 
-## Build status
-
-| Step | Status |
-|---|---|
-| Repo skeleton (Docusaurus only) | Done |
-| Architecture doc, metadata file, schema, schema check | Done |
-| Shared workflows moved in from the portfolio | Done, not yet run on GitHub |
-| Agent-readiness checks | Done, tested on fixtures |
-| `afdocs` config and CI jobs | Done, not yet run on GitHub |
-| Throwaway sample generated and checked | Done in the kit's CI |
-| MkDocs support (hook, profile, workflow, CI fixture) | Done. First sample: the game design document site |
-| "Use with AI" menu (MkDocs, Docusaurus, Quarto adapters, CI fixtures) | Done. Samples: the game design document site, the portfolio, and the interactive storytelling report |
-
 ## License
 
 The kit's code (scaffold, checks, workflows) is under the [MIT License](LICENSE). The license does not cover any sample's content. Each sample makes its own license decision.
