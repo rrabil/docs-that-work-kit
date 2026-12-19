@@ -16,6 +16,8 @@ _skip_if_exists:
   - narrative.md
   - docs/**
   - agent-docs.config.yml
+  - release-notes.yml
+  - CHANGELOG.md
 
 sample_id:
   type: str

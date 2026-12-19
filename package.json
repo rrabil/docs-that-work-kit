@@ -10,7 +10,7 @@
   },
   "scripts": {
     "check": "node checks/run.mjs",
-    "test": "node --test \"checks/**/*.test.mjs\""
+    "test": "node --test \"checks/**/*.test.mjs\" \"changelog/**/*.test.mjs\" \"release-notes/**/*.test.mjs\""
   },
   "dependencies": {
     "ajv": "8.20.0",

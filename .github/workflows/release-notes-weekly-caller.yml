@@ -1,0 +1,16 @@
+# The kit's own weekly release notes run. It calls the reusable workflow in this repo.
+name: Release notes (weekly)
+
+on:
+  schedule:
+    - cron: "7 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-notes:
+    uses: ./.github/workflows/release-notes-weekly.yml
+    secrets: inherit
