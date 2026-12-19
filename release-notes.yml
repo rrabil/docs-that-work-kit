@@ -1,0 +1,13 @@
+# Release notes and changelog settings for this repo.
+# Read by the weekly job (.github/workflows/release-notes-weekly.yml).
+changelog:
+  mode: auto            # auto: the script writes CHANGELOG.md. manual: you write it.
+  versions: true        # true: new entries wait under Unreleased until a version ships.
+release-notes:
+  enabled: true         # false: no release notes page, changelog only.
+  product: Docs That Work Kit
+  audience: people who build documentation samples with the kit
+  show: repo            # site | app-and-site | repo
+  output: docs/release-notes.md
+  cadence: weekly       # weekly | monthly
+skip-labels: [skip-changelog]

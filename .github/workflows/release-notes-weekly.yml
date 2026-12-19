@@ -1,0 +1,124 @@
+# Reusable workflow: the weekly release notes and changelog job.
+#
+# A repo calls this file with a small caller workflow (see template/.github/workflows/release-notes.yml.jinja).
+# The job:
+#   1. Opens the rolling branch release-notes/next (or resets it to the default branch).
+#   2. Collects merged pull requests and direct commits since the last changelog entry.
+#   3. Writes the new lines into CHANGELOG.md (a script, no AI).
+#   4. If the repo has release notes on and reader-facing changes exist, runs the docs:release-notes-digest
+#      skill from the rrabil/skills library with Haiku. It writes the release notes page.
+#   5. Commits, pushes, and opens or updates one pull request for a person to review.
+# When nothing changed, the job stops and makes no pull request.
+name: Release notes (weekly, reusable)
+
+on:
+  workflow_call:
+    inputs:
+      default-branch:
+        description: Branch that the pull request targets
+        type: string
+        default: main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-notes:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: release-notes/next
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.default-branch }}
+
+      - name: Check out the kit's helper scripts
+        uses: actions/checkout@v4
+        with:
+          repository: rrabil/docs-that-work-kit
+          path: .kit
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install the kit's script dependencies
+        working-directory: .kit
+        run: npm ci --no-audit --no-fund
+
+      - name: Open the rolling branch
+        id: branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          open=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          git fetch origin "$BRANCH" 2>/dev/null || true
+          if [ -n "$open" ] && git rev-parse --verify --quiet "origin/$BRANCH" >/dev/null; then
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            echo "Building on the open pull request #$open."
+          else
+            git checkout -B "$BRANCH" "origin/${{ inputs.default-branch }}"
+            echo "Starting a fresh branch from ${{ inputs.default-branch }}."
+          fi
+
+      - name: Collect merged pull requests and direct commits
+        id: collect
+        run: |
+          node .kit/release-notes/collect-prs.mjs \
+            --settings release-notes.yml \
+            --changelog CHANGELOG.md \
+            --out "${{ runner.temp }}/items.json" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Update the changelog
+        if: steps.collect.outputs.run == 'true'
+        run: |
+          node .kit/changelog/update-changelog.mjs \
+            --items "${{ runner.temp }}/items.json" \
+            --changelog CHANGELOG.md \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Write the release notes entry
+        id: digest
+        if: steps.collect.outputs.enabled == 'true' && steps.collect.outputs.reader_items != '0'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: https://github.com/rrabil/skills.git
+          plugins: docs@rrabil-skills
+          prompt: |
+            Run /docs:release-notes-digest.
+            Read the items file at ${{ runner.temp }}/items.json and the settings in release-notes.yml.
+            Write the new entry into the output file named in release-notes.yml, at the top of the list.
+            Do not change CHANGELOG.md. Do not commit. Do not run git.
+          claude_args: --model claude-haiku-5-5 --allowedTools "Read,Edit,Write,Glob,Grep"
+
+      - name: Commit, push, and open or update the pull request
+        if: steps.collect.outputs.run == 'true'
+        run: |
+          files="CHANGELOG.md"
+          output="${{ steps.collect.outputs.output }}"
+          if [ -n "$output" ] && [ -f "$output" ]; then files="$files $output"; fi
+          git add -- $files
+          if git diff --cached --quiet; then
+            echo "Nothing changed. No pull request."
+            exit 0
+          fi
+          git commit -m "Update release notes and changelog" -m "Written by the weekly release notes job."
+          # The branch belongs to this job only. A stale branch from a merged pull request is replaced.
+          git push --force-with-lease -u origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')" ]; then
+            gh pr create \
+              --base "${{ inputs.default-branch }}" \
+              --head "$BRANCH" \
+              --title "Release notes and changelog: week of $(date -u +%Y-%m-%d)" \
+              --body "The weekly job found new changes. Review the entry, edit it if needed, and merge. Items left out or unclear are listed in the job log." \
+              --assignee "${{ github.repository_owner }}"
+          else
+            echo "Updated the open pull request."
+          fi
