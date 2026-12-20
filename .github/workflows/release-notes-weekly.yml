@@ -42,6 +42,7 @@ jobs:
         with:
           repository: rrabil/docs-that-work-kit
           path: .kit
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -112,6 +113,8 @@ jobs:
           fi
           git commit -m "Update release notes and changelog" -m "Written by the weekly release notes job."
           # The branch belongs to this job only. A stale branch from a merged pull request is replaced.
+          # Set the remote with the job's token, because the extra kit checkout can replace the saved sign-in.
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force-with-lease -u origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')" ]; then
             gh pr create \
