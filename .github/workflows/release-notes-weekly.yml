@@ -32,20 +32,20 @@ jobs:
       BRANCH: release-notes/next
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ inputs.default-branch }}
 
       - name: Check out the kit's helper scripts
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: rrabil/docs-that-work-kit
           path: .kit
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
 
