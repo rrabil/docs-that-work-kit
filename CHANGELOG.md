@@ -12,6 +12,7 @@ All notable changes to this project are in this file. The format follows [Keep a
 ### Changed
 
 - Give the weekly release notes job the id-token permission ([#12](https://github.com/rrabil/docs-that-work-kit/pull/12))
+- Release notes and changelog: week of 2026-12-23 ([#14](https://github.com/rrabil/docs-that-work-kit/pull/14))
 
 ### Fixed
 
