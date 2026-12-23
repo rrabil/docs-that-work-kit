@@ -2,6 +2,21 @@
 
 All notable changes to this project are in this file. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Add release notes and changelog framework ([#10](https://github.com/rrabil/docs-that-work-kit/pull/10))
+- Add a plain guide to release notes ([#11](https://github.com/rrabil/docs-that-work-kit/pull/11))
+
+### Changed
+
+- Give the weekly release notes job the id-token permission ([#12](https://github.com/rrabil/docs-that-work-kit/pull/12))
+
+### Fixed
+
+- Fix the weekly release notes push authentication ([#13](https://github.com/rrabil/docs-that-work-kit/pull/13))
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

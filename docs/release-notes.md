@@ -2,6 +2,17 @@
 
 These notes list what changed in the Docs That Work Kit. The kit's full record is in [CHANGELOG.md](../CHANGELOG.md).
 
+## Week of December 23, 2026
+
+### New
+
+- You can turn on release notes and a changelog for your site. Set `enabled` to `true` in `release-notes.yml`. See [Release notes standard](release-notes-standard.md).
+- You can read a plain guide to how release notes and changelogs work. See [How release notes work](release-notes-how-it-works.md).
+
+### Fixed
+
+- Fixed the weekly release notes job failing to push its draft.
+
 ## v0.1.0, December 16, 2026
 
 ### New
