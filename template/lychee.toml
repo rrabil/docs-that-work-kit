@@ -1,6 +1,8 @@
-# Lychee link-check settings. Add a domain to `exclude` only when a site
-# blocks automated checkers, and say why in a comment, so a real break is
-# never hidden.
+# Lychee link-check settings for the kit. The weekly and pull request link
+# checks read this file from the kit's main branch. A site adds its own
+# `exclude` entries in its own lychee.toml; the workflows merge both lists.
+# Add a domain only when a site blocks automated checkers, and say why in a
+# comment, so a real break is never hidden.
 exclude = [
     '^https://(www\.)?linkedin\.com', # returns a nonstandard 999 status to automated clients
 ]

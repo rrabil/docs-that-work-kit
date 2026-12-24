@@ -29,11 +29,32 @@ jobs:
           else
             echo "urls=$LIVE/" >> "$GITHUB_OUTPUT"
           fi
+      - name: Merge the kit and site Lychee settings
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/rrabil/docs-that-work-kit/main/template/lychee.toml -o "$RUNNER_TEMP/lychee-kit.toml"
+          python3 - "$RUNNER_TEMP/lychee-kit.toml" "$RUNNER_TEMP/lychee.toml" <<'PY'
+          import json, os, sys, tomllib
+          kit = tomllib.load(open(sys.argv[1], "rb"))
+          site = tomllib.load(open("lychee.toml", "rb")) if os.path.exists("lychee.toml") else {}
+          merged = {**kit, **site}
+          merged["exclude"] = list(dict.fromkeys(kit.get("exclude", []) + site.get("exclude", [])))
+          lines = []
+          tables = {}
+          for key, value in merged.items():
+              if isinstance(value, dict):
+                  tables[key] = value
+              else:
+                  lines.append(f"{key} = {json.dumps(value)}")
+          for key, table in tables.items():
+              lines.append(f"\n[{key}]")
+              lines += [f"{k} = {json.dumps(v)}" for k, v in table.items()]
+          open(sys.argv[2], "w").write("\n".join(lines) + "\n")
+          PY
       - name: Lychee
         id: lychee
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --config lychee.toml ${{ steps.pages.outputs.urls }}
+          args: --no-progress --config ${{ runner.temp }}/lychee.toml ${{ steps.pages.outputs.urls }}
           format: markdown
           output: lychee-report.md
           jobSummary: true
@@ -50,7 +71,7 @@ jobs:
             {
               echo "A link failed the weekly check on $(date -u +%Y-%m-%d). Fix the link; this issue closes itself on the next passing run."
               echo
-              echo "Domains in \`lychee.toml\` \`exclude\` are not checked. Verify those by hand."
+              echo "Domains in the \`exclude\` list are not checked. The list is the kit's, plus any extra entries in the site's \`lychee.toml\`. Verify those by hand."
               echo
               cat lychee-report.md
               echo
