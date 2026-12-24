@@ -88,6 +88,12 @@ function git(dir, ...args) {
   return execFileSync("git", args, { cwd: dir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 }
 
+// Lists direct commits on the first-parent line since a date (YYYY-MM-DD).
+// Git reads a bare date as "now" for the time of day, so pin the start to midnight UTC.
+export function directCommitLog(dir, since) {
+  return git(dir, "log", "--first-parent", "--no-merges", `--since=${since}T00:00:00Z`, "--format=%H%x1f%cs%x1f%an%x1f%s%x1e");
+}
+
 function readOptional(file) {
   return file && existsSync(file) ? readFileSync(file, "utf8") : "";
 }
@@ -134,7 +140,7 @@ export function collect(options) {
   const repoUrl = `https://github.com/${repo}`;
 
   const pulls = fetchMergedPullRequests(repo, since);
-  const commitLog = git(dir, "log", "--first-parent", "--no-merges", `--since=${since}`, "--format=%H%x1f%cs%x1f%an%x1f%s%x1e");
+  const commitLog = directCommitLog(dir, since);
   const commits = parseDirectCommits(commitLog, repoUrl);
 
   const all = [...pulls, ...commits]

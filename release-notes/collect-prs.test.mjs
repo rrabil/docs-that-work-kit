@@ -7,7 +7,11 @@ import {
   markReaderFacing,
   groupFor,
 } from "./lib/rules.mjs";
-import { parseDirectCommits, pullRequestToItem, shouldRunToday } from "./collect-prs.mjs";
+import { parseDirectCommits, pullRequestToItem, shouldRunToday, directCommitLog } from "./collect-prs.mjs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 const REPO = "https://github.com/o/r";
 
@@ -106,4 +110,28 @@ test("monthly repos run only in the first week of a month", () => {
   assert.equal(shouldRunToday("monthly", "2026-12-03"), true);
   assert.equal(shouldRunToday("monthly", "2026-12-14"), false);
   assert.equal(shouldRunToday("weekly", "2026-12-14"), true);
+});
+
+test("direct commits on the start date are found, even before the time the script runs", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "collect-since-"));
+  try {
+    const env = {
+      ...process.env,
+      GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com",
+      GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com",
+    };
+    const run = (...args) => execFileSync("git", args, { cwd: dir, env, encoding: "utf8" });
+    run("init", "-q", "-b", "main");
+    run("config", "commit.gpgsign", "false");
+    // 00:30 UTC on the start date, so it is earlier than most times the script runs.
+    const when = "2026-11-19T00:30:00Z";
+    execFileSync("git", ["commit", "-q", "--allow-empty", "-m", "Early start-date commit"], {
+      cwd: dir,
+      env: { ...env, GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when },
+    });
+    const found = directCommitLog(dir, "2026-11-19");
+    assert.match(found, /Early start-date commit/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
