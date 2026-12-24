@@ -15,6 +15,9 @@ import { existsSync, readFileSync, writeFileSync, appendFileSync } from "node:fs
 import path from "node:path";
 import { loadSettings, latestEntryDate, markReaderFacing } from "./lib/rules.mjs";
 
+// The branch the weekly job uses for its own pull request. It must not appear in the next week's notes.
+const OWN_RELEASE_BRANCH = "release-notes/next";
+
 const SQUASH_OR_MERGE = /\(#(\d+)\)\s*$|^Merge pull request #(\d+)\b/;
 
 export function parseArgs(argv) {
@@ -54,9 +57,11 @@ export function parseDirectCommits(output, repoUrl) {
 
 const BOT_RE = /dependabot|renovate|\[bot\]/i;
 
-// Maps one GitHub REST pull request to an item. Returns null when the PR is not merged.
+// Maps one GitHub REST pull request to an item. Returns null when the PR is not merged,
+// or when it is the weekly release-notes pull request itself.
 export function pullRequestToItem(pr) {
   if (!pr.merged_at) return null;
+  if (pr.head?.ref === OWN_RELEASE_BRANCH) return null;
   const body = pr.body ?? "";
   const releaseNoteMatch = body.match(/^Release note:\s*(.*)$/im);
   let releaseNote = null;
