@@ -67,6 +67,13 @@ export function isBot(item) {
   return Boolean(item.bot) || BOT_PATTERN.test(item.author ?? "");
 }
 
+// Dependency bots (Dependabot and Renovate) open update pull requests. Their changes are summed into one line.
+const DEPENDENCY_BOT_PATTERN = /dependabot|renovate/i;
+
+export function isDependencyBot(item) {
+  return DEPENDENCY_BOT_PATTERN.test(item.author ?? "");
+}
+
 // Items that stay out of the changelog and the release notes.
 export function isSkipped(item, skipLabels = []) {
   return (item.labels ?? []).some((label) => skipLabels.includes(label));
@@ -104,12 +111,13 @@ export function changelogLine(item) {
 }
 
 // Returns the Keep a Changelog lines for a list of items, grouped and in order.
-// Dependabot and other bot updates become one line, with the URLs in a hidden comment for de-duplication.
+// Dependency bot updates (Dependabot, Renovate) become one line, with the URLs in a hidden comment for de-duplication.
+// Other bot pull requests (for example, a docs bot's typo fix) get their own line, like any other change.
 export function renderGroups(items) {
   const groups = new Map(GROUP_ORDER.map((g) => [g, []]));
   const bots = [];
   for (const item of items) {
-    if (isBot(item)) {
+    if (isDependencyBot(item)) {
       bots.push(item);
       continue;
     }

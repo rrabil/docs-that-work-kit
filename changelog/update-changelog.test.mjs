@@ -84,6 +84,13 @@ test("dependabot updates become one line", () => {
   assert.match(text, /- Updated 3 dependencies\. <!-- sources: .*pull\/101 .*pull\/103 -->/);
 });
 
+test("other bot pull requests get their own line, not the dependency count", () => {
+  const item = pr(1, "Fix typos and grammar", { author: "mintlify[bot]", bot: true });
+  const { text } = updateChangelog("", [item], { date: "2026-12-14" });
+  assert.match(text, /### Fixed\n\n- Fix typos and grammar \(\[#1\]\(https:\/\/github\.com\/o\/r\/pull\/1\)\)/);
+  assert.doesNotMatch(text, /Updated 1 dependency/);
+});
+
 test("versions mode: items go under Unreleased, then the version heading when it ships", () => {
   const open = updateChangelog("", [pr(1, "Add search")], { versions: true, date: "2026-12-14" }).text;
   assert.match(open, /## \[Unreleased\]/);

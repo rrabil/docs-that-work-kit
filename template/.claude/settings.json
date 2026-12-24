@@ -1,7 +1,8 @@
 {
   "extraKnownMarketplaces": {
     "rrabil-skills": {
-      "source": { "source": "github", "repo": "rrabil/skills" }
+      "source": { "source": "github", "repo": "rrabil/skills" },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {

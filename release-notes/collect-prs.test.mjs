@@ -73,6 +73,22 @@ test("pull request maps to an item, and drafts or open PRs do not", () => {
   assert.equal(pullRequestToItem({ ...pr, merged_at: null }), null);
 });
 
+test("the weekly release-notes pull request is left out, other branches are kept", () => {
+  const pr = {
+    number: 30,
+    title: "Update release notes and changelog",
+    body: "",
+    html_url: `${REPO}/pull/30`,
+    labels: [],
+    user: { login: "github-actions[bot]", type: "Bot" },
+    head: { ref: "release-notes/next" },
+    merged_at: "2026-12-20T10:00:00Z",
+  };
+  assert.equal(pullRequestToItem(pr), null);
+  const other = pullRequestToItem({ ...pr, number: 31, head: { ref: "docs/fix-typo" } });
+  assert.equal(other.id, 31);
+});
+
 test("direct commits are kept, and PR merges and squash commits are left out", () => {
   const sep = "\x1f";
   const rec = "\x1e";
