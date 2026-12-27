@@ -68,12 +68,12 @@ Three kinds of place hold metadata:
 |---|---|---|
 | `title` | Front matter or `sample.meta.yml` | Yes: the page heading |
 | `description` | Same | No. Used for search previews and the `llms.txt` entry |
-| `type` | Same | Yes: "Type" |
-| `years`, `role`, `audience` | Same | Yes: "Years," "My role," "Audience" |
-| `tags` in the organization group | Listed in the file, defined in `tags.yml` | Yes: "Organization," linked |
-| `tags` in the tools and skills groups | Same | Yes: "Tools" and "Skills" chip rows |
-| `practice` | Same | Yes, as a pill above the page title. It also places the card in a Work section |
-| `links` | Same | The visible link sits in the page's "See the work" section, written by hand. `links.live` also feeds the machine-readable data |
+| `type` | Same | No. It is the small label on the card |
+| `years`, `role`, `audience` | Same | No. Used for the machine-readable data |
+| `tags` in the organization group | Listed in the file, defined in `tags.yml` | No. Kept for the record |
+| `tags` in the tools and skills groups | Same | Yes: "Skills" and "Tools" rows of plain labels |
+| `practice` | Same | No. It places the card in a Work section and the story in that group of the left navigation |
+| `links` | Same | The visible links sit in the page's "See the Work" section, written by hand. If the story is about public docs, a "Read the documentation" link also shows under the labels. `links.live` also feeds the machine-readable data |
 | `card_title`, `card_blurb`, `links.thumb`, `card_order`, `home_order` | Portfolio front matter only | No. They control the cards, so they are presentation, not sample facts |
 | `generator`, `llms_txt_url`, `twin_url_pattern`, `top_pages`, `openapi_url`, `origin`, `id`, `status`, `updated`, `ai_disclosure`, `schema_version` | `sample.meta.yml` | Not today. The checks and the sync read them |
 
