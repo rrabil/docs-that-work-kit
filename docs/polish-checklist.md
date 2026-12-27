@@ -43,6 +43,13 @@ Each item came from a problem found on a real sample. Look at every item in ligh
 - **Make a row read from right to left with care.** In a U-turn layout, the second row reads from right to left. Mermaid ignores a subgraph's `direction` when a box in the subgraph links to a box outside it. One method is to write the second row from left to right with two-way links (`<-->`). Then remove the unwanted arrowheads with `linkStyle <numbers> marker-end:none`. Add a comment that explains the method.
 - **Check that every arrow starts and ends on a box.**
 
+## Cards
+
+- **Give each card one link.** Two links stacked on a card look cluttered, and readers must choose before they know the difference.
+- **Let the arrow say where the link goes.** A sideways arrow (→) stays on the site. A diagonal arrow (↗) opens another site.
+- **Draw all arrows in one style.** Use the same size, line width, and corners.
+- **Update the picture when the product changes.** A screenshot with an old button name makes the page look out of date.
+
 ## Older documents
 
 Some samples republish a document that you wrote years ago. Such a document can have typos.
