@@ -279,7 +279,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_retry_2.outputs.page_url }}
     env:
       PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
@@ -294,5 +294,26 @@ jobs:
           name: ${{ env.PAGES_ARTIFACT }}
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT }}
+      - name: Wait before the first retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
+      - name: Wait before the second retry
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry_2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
+      - name: Fail when every try failed
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome != 'success' && steps.deployment_retry_2.outcome != 'success'
+        run: exit 1
