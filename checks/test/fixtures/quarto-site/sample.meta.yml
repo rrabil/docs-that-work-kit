@@ -1,0 +1,25 @@
+schema_version: 1
+id: quarto-fixture
+title: "Quarto fixture"
+description: "A small Quarto site used by the kit's own tests."
+practice: Content Engineering
+type: fixture
+years: "2026"
+role: test site
+audience: kit tests
+tags:
+  - quarto
+links:
+  live: https://example.github.io/quarto-fixture
+  repo: https://github.com/example/quarto-fixture
+generator: quarto
+origin: repo
+status: draft
+updated: "2026-12-28"
+ai_disclosure: Test fixture, written by hand.
+llms_txt_url: https://example.github.io/quarto-fixture/llms.txt
+twin_url_pattern: "{stem}.llms.md"
+page_style: flat
+top_pages:
+  - /
+  - /guide.html

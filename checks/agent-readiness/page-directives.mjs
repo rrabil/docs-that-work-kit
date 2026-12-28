@@ -7,17 +7,17 @@
  */
 import {readFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
-import {listPages, pageHtml} from '../lib/build.mjs';
+import {listPagesFor, pageHtmlFor, twinRelFor} from '../lib/pages.mjs';
 
 export default {
   id: 'page-directives',
   title: 'Every HTML page points agents to llms.txt',
   tier: 'hard',
   needs: ['build'],
-  async run({buildDir, root, thresholds}) {
+  async run({buildDir, root, thresholds, meta}) {
     const failures = [];
     const llms = `${root}llms.txt`;
-    const targets = listPages(buildDir).map((rel) => ({name: `/${rel}`, file: pageHtml(buildDir, rel), twin: `${root}${rel}index.md`}));
+    const targets = listPagesFor(buildDir, meta).map((rel) => ({name: `/${rel}`, file: pageHtmlFor(buildDir, rel, meta), twin: `${root}${twinRelFor(rel, meta)}`}));
     const notFound = path.join(buildDir, '404.html');
     if (existsSync(notFound)) targets.push({name: '/404.html', file: notFound, twin: null});
     for (const t of targets) {

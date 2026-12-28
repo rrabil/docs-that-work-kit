@@ -1,0 +1,34 @@
+# Quarto profile: static site with flat pages (guide.html) and twins
+# named by twin_url_pattern (guide.llms.md). Set page_style: flat in
+# sample.meta.yml.
+#
+# Not checked yet, and why:
+#   twins, page-directives: Quarto does not put a per-page Markdown link
+#     or a per-page head comment in each page. The site's shared include
+#     files can only name llms.txt. Adding the per-page links needs a
+#     Quarto filter, so these two checks are left out until it exists.
+profile: quarto
+generators:
+  - quarto
+
+checks:
+  - {id: meta-schema, live: false}
+  - {id: twin-links, live: false}
+  - {id: llms-txt-coverage, live: false}
+  - {id: llms-txt-size, live: true}
+  - {id: llms-txt-truncation, live: true}
+
+thresholds:
+  llms_txt_budget: 14000
+  llms_txt_warn_at: 11900
+  agent_fetch_cutoff: 14321
+  directive_near_top_chars: 2000
+
+guessed_paths:
+  core:
+    - /llms.txt
+    - /sitemap.xml
+    - /robots.txt
+  common: []
+
+afdocs_skip: []

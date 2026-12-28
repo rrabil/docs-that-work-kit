@@ -45,7 +45,11 @@
     "updated": { "type": "string", "format": "date" },
     "ai_disclosure": { "type": "string", "minLength": 1 },
     "llms_txt_url": { "$ref": "#/$defs/url" },
-    "twin_url_pattern": { "type": "string", "pattern": "[{]page[}]" },
+    "page_style": {
+      "enum": ["folders", "flat"],
+      "description": "folders: page /x/ is x/index.html (Docusaurus, MkDocs). flat: page x.html (Quarto)."
+    },
+    "twin_url_pattern": { "type": "string", "pattern": "[{](page|stem)[}]" },
     "top_pages": {
       "type": "array",
       "minItems": 1,

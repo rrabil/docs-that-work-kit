@@ -2,7 +2,7 @@
  * guessed-paths (hard for core paths and top pages, soft for the rest):
  * request the paths agents commonly guess and flag any that return 404.
  */
-import {topPageRel} from '../lib/meta.mjs';
+import {topRelFor, twinRelFor} from '../lib/pages.mjs';
 
 export default {
   id: 'guessed-paths',
@@ -12,7 +12,7 @@ export default {
   async run({http, profile, meta}) {
     const failures = [];
     const warnings = [];
-    const tops = (meta?.top_pages ?? []).flatMap((p) => [topPageRel(p), `${topPageRel(p)}index.md`]);
+    const tops = (meta?.top_pages ?? []).flatMap((p) => [topRelFor(p, meta), twinRelFor(topRelFor(p, meta), meta)]);
     const core = [...profile.guessed_paths.core.map((p) => p.replace(/^\//, '')), ...tops];
     const common = profile.guessed_paths.common.map((p) => p.replace(/^\//, ''));
     if (meta?.openapi_url) core.push('openapi.json');

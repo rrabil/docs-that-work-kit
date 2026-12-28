@@ -4,31 +4,31 @@
  * pointing at it, and the llms.txt directive line in the twin.
  */
 import {readFileSync, existsSync} from 'node:fs';
-import {listPages, pageHtml, pageTwin} from '../lib/build.mjs';
+import {listPagesFor, pageHtmlFor, twinFileFor, twinRelFor} from '../lib/pages.mjs';
 
 export default {
   id: 'twins',
   title: 'Every page has a Markdown twin',
   tier: 'hard',
   needs: ['build'],
-  async run({buildDir, root}) {
+  async run({buildDir, root, meta}) {
     const failures = [];
-    const pages = listPages(buildDir);
+    const pages = listPagesFor(buildDir, meta);
     const llms = `${root}llms.txt`;
     for (const rel of pages) {
       const name = `/${rel}`;
-      if (!existsSync(pageTwin(buildDir, rel))) {
-        failures.push(`${name}: no Markdown twin at ${name}index.md.`);
+      if (!existsSync(twinFileFor(buildDir, rel, meta))) {
+        failures.push(`${name}: no Markdown twin at /${twinRelFor(rel, meta)}.`);
         continue;
       }
-      const html = readFileSync(pageHtml(buildDir, rel), 'utf8');
-      const href = `${root}${rel}index.md`;
+      const html = readFileSync(pageHtmlFor(buildDir, rel, meta), 'utf8');
+      const href = `${root}${twinRelFor(rel, meta)}`;
       const links = html.match(/<link\b[^>]*>/gi) ?? [];
       if (!links.some((l) => l.includes('rel="alternate"') && l.includes('type="text/markdown"') && l.includes(`href="${href}"`))) {
         failures.push(`${name}: the HTML has no <link rel="alternate" type="text/markdown" href="${href}">.`);
       }
-      const md = readFileSync(pageTwin(buildDir, rel), 'utf8');
-      if (!md.includes(`](${llms})`)) failures.push(`${name}index.md: no directive line linking to ${llms}.`);
+      const md = readFileSync(twinFileFor(buildDir, rel, meta), 'utf8');
+      if (!md.includes(`](${llms})`)) failures.push(`/${twinRelFor(rel, meta)}: no directive line linking to ${llms}.`);
     }
     return {failures, warnings: [], summary: failures.length ? undefined : `${pages.length} page(s) have twins, alternate links, and twin directives.`};
   },
