@@ -3,3 +3,6 @@ Markdown
 llms
 Copier
 (?i)repo
+siloed
+Mintlify
+semver
