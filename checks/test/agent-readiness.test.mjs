@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {readFileSync, writeFileSync, rmSync, readdirSync} from 'node:fs';
+import {readFileSync, writeFileSync, rmSync, readdirSync, mkdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildFixture, LIVE} from './fixture-site.mjs';
@@ -73,6 +73,23 @@ test('a broken build fails with clear messages', async () => {
   assert.match(fails('twin-links'), /`\/reference\/` is a relative link/);
   assert.match(fails('llms-txt-coverage'), /listed 2 times/);
   assert.match(r.out, /Fix: see docs\/remediation\.md#twins/);
+});
+
+test('a forwarding page needs no twin, but a page with a slow refresh does', async () => {
+  const {dir, build} = await buildFixture();
+  const page = (seconds) =>
+    `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="${seconds}; url=/fixture-sample/reference"></head></html>`;
+  mkdirSync(path.join(build, 'old-address'));
+  writeFileSync(path.join(build, 'old-address', 'index.html'), page(0));
+  let r = run(dir);
+  assert.equal(r.code, 0, r.out);
+
+  mkdirSync(path.join(build, 'slow'));
+  writeFileSync(path.join(build, 'slow', 'index.html'), page(30));
+  r = run(dir);
+  assert.equal(r.code, 1);
+  assert.match(r.results.twins.failures.join('\n'), /^\/slow\/: no Markdown twin/);
+  assert.doesNotMatch(r.out, /old-address/);
 });
 
 test('missing core paths fail, a soft 404 problem only warns', async () => {
