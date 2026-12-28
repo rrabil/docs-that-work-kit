@@ -110,6 +110,14 @@ A step that blocks stops the deploy when it fails. A step that reports only (das
 - **Agent score** runs afdocs on the build and records a trend.
 - **Deploy** runs only after a push to `main`.
 
+A site can change what the pipeline checks. The settings go in the `with:` block of the site's thin workflow. Each one is optional.
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `vale-paths` | Names the files and folders for Vale | Vale checks `docs/`, `README.md`, and `narrative.md` |
+| `link-paths` | Names the files for Lychee | Lychee checks the Markdown files in `docs/` and the root folder |
+| `site-checks` | Gives a command for checks that belong to this site only. It runs with the kit checks and blocks the deploy if it fails. | Only the kit checks run |
+
 The diagram shows the steps in a line to keep the order simple. In the workflow, Lint, Link check, and Build run at the same time. Kit checks and Agent score start after Build. Deploy waits for Lint, Build, and Kit checks. It does not wait for Link check or Agent score.
 
 The build makes two outputs. People read the web pages. Agents read the Markdown twins and `llms.txt`. A second workflow, `agent-readiness.yml`, checks the live site on a schedule. It never blocks a merge. It opens one GitHub issue when a check fails.

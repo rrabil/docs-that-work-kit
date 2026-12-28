@@ -31,6 +31,8 @@ How to fix each failure, keyed by check ID. Every section applies to the full pr
 2. `docusaurus.config.js` still has `plugins: ['./plugins/docs-that-work/index.js']`.
 3. The build ran to the end.
 
+A page that only forwards an old address to a new one needs no twin, directive, or `llms.txt` entry. The checks skip it if its refresh tag has a delay of 0.
+
 A page that Docusaurus does not build from Markdown gets no twin. An example is a custom React page under `src/pages/`. Move its content into `docs/`.
 
 **MkDocs:** the `docs_that_work.py` hook writes all three during `mkdocs build`. If a page has no twin, check these three things:
@@ -98,7 +100,7 @@ A page that Docusaurus does not build from Markdown gets no twin. An example is 
 
 ### vale
 
-**Tier:** hard (errors only). **Checks:** prose style in `docs/`, `narrative.md`, and `README.md`, with the Google style.
+**Tier:** hard (errors only). **Checks:** prose style in `docs/`, `narrative.md`, and `README.md`, with the Google style. A site can name other files with the `vale-paths` setting.
 
 **Fix:** follow the message Vale prints. Add a product name or term to `styles/config/vocabularies/Sample/accept.txt` only when its spelling is correct.
 

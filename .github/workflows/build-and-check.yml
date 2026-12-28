@@ -12,7 +12,8 @@
 #         pages: write
 #         id-token: write
 #
-# Tiers: Vale errors, the build, and the kit's hard checks block a merge.
+# Tiers: Vale errors, the build, the kit's hard checks, and the site's own
+# checks (the optional site-checks input) block a merge.
 # Lychee and afdocs never block (soft tier); they report and save results.
 name: Build and check
 
@@ -39,6 +40,25 @@ on:
         description: Deploy to GitHub Pages after a push to main
         type: boolean
         default: true
+      vale-paths:
+        description: >-
+          Files and folders for Vale, separated by spaces. Leave it empty to
+          check docs/, README.md, and narrative.md (if the site has one).
+        type: string
+        default: ""
+      link-paths:
+        description: >-
+          Files for Lychee, as quoted patterns separated by spaces.
+        type: string
+        default: "'docs/**/*.md' '*.md'"
+      site-checks:
+        description: >-
+          A command that runs the site's own checks, for example
+          `npm run check:site`. It runs from the site's root, after the
+          build, with the output in build/. A failure blocks the merge. It
+          must not need installed packages.
+        type: string
+        default: ""
 
 env:
   VALE_VERSION: "3.17.1"
@@ -50,11 +70,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Both downloads retry, because a stalled download can fail this job
+      # before Vale runs.
       - name: Install Vale
-        run: curl -sSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" | tar -xz -C /usr/local/bin vale
-      - run: vale sync
+        run: |
+          curl -fsSL --retry 3 --retry-delay 10 --retry-all-errors --connect-timeout 20 --max-time 60 \
+            -o "$RUNNER_TEMP/vale.tar.gz" "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+          tar -xzf "$RUNNER_TEMP/vale.tar.gz" -C /usr/local/bin vale
+      - name: Sync Vale styles
+        run: |
+          for attempt in 1 2 3; do
+            vale sync && exit 0
+            echo "vale sync failed (attempt $attempt of 3)"
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
       # narrative.md is optional: a sample adopted into the kit may not have one.
-      - run: vale docs/ README.md $(ls narrative.md 2>/dev/null)
+      - name: Run Vale
+        env:
+          VALE_PATHS: ${{ inputs.vale-paths }}
+        run: |
+          if [ -z "$VALE_PATHS" ]; then
+            VALE_PATHS="docs/ README.md $(ls narrative.md 2>/dev/null || true)"
+          fi
+          # Split on spaces, but leave any * for Vale.
+          set -f
+          vale $VALE_PATHS
 
   links:
     name: Links (Lychee, soft)
@@ -63,7 +104,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Merge the kit and site Lychee settings
         run: |
-          curl -fsSL https://raw.githubusercontent.com/rrabil/docs-that-work-kit/main/template/lychee.toml -o "$RUNNER_TEMP/lychee-kit.toml"
+          curl -fsSL --retry 3 --retry-delay 10 --retry-all-errors https://raw.githubusercontent.com/rrabil/docs-that-work-kit/main/template/lychee.toml -o "$RUNNER_TEMP/lychee-kit.toml"
           python3 - "$RUNNER_TEMP/lychee-kit.toml" "$RUNNER_TEMP/lychee.toml" <<'PY'
           import json, os, sys, tomllib
           kit = tomllib.load(open(sys.argv[1], "rb"))
@@ -84,7 +125,7 @@ jobs:
           PY
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --config ${{ runner.temp }}/lychee.toml 'docs/**/*.md' '*.md'
+          args: --no-progress --config ${{ runner.temp }}/lychee.toml ${{ inputs.link-paths }}
           fail: false
 
   build:
@@ -153,6 +194,12 @@ jobs:
       - run: npm install --prefix .kit --no-audit --no-fund
       - name: Run the kit's checks
         run: node .kit/checks/run.mjs --sample . --results results
+      # Runs even if a kit check failed, so one run shows every problem.
+      - name: Run the site's own checks
+        if: ${{ !cancelled() && inputs.site-checks != '' }}
+        env:
+          SITE_CHECKS: ${{ inputs.site-checks }}
+        run: bash -euo pipefail -c "$SITE_CHECKS"
       - name: Save results
         if: always()
         uses: actions/upload-artifact@v4

@@ -14,7 +14,8 @@ export default {
     const res = await http('this-page-does-not-exist-dtw-probe/');
     if (res.status !== 404) failures.push(`A missing page returned ${res.status}, not 404. Agents treat a 200 as real content.`);
     const body = await res.text();
-    const hrefs = [...body.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    // Some builds shorten the HTML and leave out the quotes: href=/work/
+    const hrefs = [...body.matchAll(/\bhref=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/g)].map((m) => m[1] ?? m[2] ?? m[3]);
     const basePath = new URL(root).pathname;
     for (const p of meta?.top_pages ?? []) {
       const want = basePath + topPageRel(p);
