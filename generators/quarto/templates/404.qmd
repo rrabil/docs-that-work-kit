@@ -1,0 +1,12 @@
+---
+title: "Page not found"
+search: false
+---
+
+There is no page at this address. Try one of these pages instead:
+
+- [Home](/)
+
+For a list of every page, see [llms.txt](/llms.txt).
+
+<!-- Sample: replace the list above with the site's main pages, and keep the links root-relative. -->

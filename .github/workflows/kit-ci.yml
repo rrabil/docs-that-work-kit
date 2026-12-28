@@ -176,11 +176,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
-          version: "1.9.36"
+          version: "1.11.9"
       - name: Render the fixture with the kit's extension
         run: |
           mkdir -p "$FIXTURE/_extensions"
           cp -r generators/quarto/_extensions/use-with-ai "$FIXTURE/_extensions/"
+          cp -r generators/quarto/agent-pointers "$FIXTURE/"
+          cp generators/quarto/templates/404.qmd "$FIXTURE/"
           quarto render "$FIXTURE"
       - name: The Use with AI menu and its Markdown files are in the output
         run: |
@@ -192,3 +194,11 @@ jobs:
             grep -q 'quarto-contrib/use-with-ai-1.0.0/use-with-ai.js' "$site/$page.html"
           done
           test -f "$site/llms.txt"
+          # Agent pointers: the head link and the hidden note are in each page.
+          for page in index guide; do
+            grep -q 'rel="alternate" type="text/plain" href="llms.txt"' "$site/$page.html"
+            grep -q 'data-agent-pointer' "$site/$page.html"
+          done
+          # The "page not found" page is there and keeps its title.
+          test -f "$site/404.html"
+          grep -q 'Page not found' "$site/404.html"
