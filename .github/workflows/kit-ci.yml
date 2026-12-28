@@ -202,3 +202,7 @@ jobs:
           # The "page not found" page is there and keeps its title.
           test -f "$site/404.html"
           grep -q 'Page not found' "$site/404.html"
+      - name: Run the kit's checks on the Quarto fixture
+        run: |
+          npm install --prefix . --no-audit --no-fund
+          node checks/run.mjs --sample "$FIXTURE" --build "$FIXTURE/_site"
