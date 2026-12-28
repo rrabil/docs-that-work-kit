@@ -194,10 +194,6 @@ jobs:
             grep -q 'quarto-contrib/use-with-ai-1.0.0/use-with-ai.js' "$site/$page.html"
           done
           test -f "$site/llms.txt"
-      - name: Run the kit's checks on the Quarto fixture
-        run: |
-          npm install --prefix . --no-audit --no-fund
-          node checks/run.mjs --sample "$FIXTURE" --build "$FIXTURE/_site"
           # Agent pointers: the head link and the hidden note are in each page.
           for page in index guide; do
             grep -q 'rel="alternate" type="text/plain" href="llms.txt"' "$site/$page.html"
@@ -206,3 +202,7 @@ jobs:
           # The "page not found" page is there and keeps its title.
           test -f "$site/404.html"
           grep -q 'Page not found' "$site/404.html"
+      - name: Run the kit's checks on the Quarto fixture
+        run: |
+          npm install --prefix . --no-audit --no-fund
+          node checks/run.mjs --sample "$FIXTURE" --build "$FIXTURE/_site"
