@@ -63,6 +63,7 @@ on:
 env:
   VALE_VERSION: "3.17.1"
   AFDOCS_VERSION: "0.24.0"
+  QUARTO_VERSION: "1.11.9"
 
 jobs:
   lint:
@@ -162,10 +163,19 @@ jobs:
       - if: steps.gen.outputs.name == 'mkdocs'
         run: mkdocs build --strict --site-dir build
 
+      # Quarto. Its own version is pinned here, the same version the site
+      # is published with. The output folder is set with --output-dir.
+      - if: steps.gen.outputs.name == 'quarto'
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: ${{ env.QUARTO_VERSION }}
+      - if: steps.gen.outputs.name == 'quarto'
+        run: quarto render --output-dir build
+
       - name: Stop on an unknown generator
-        if: steps.gen.outputs.name != 'docusaurus' && steps.gen.outputs.name != 'mkdocs'
+        if: steps.gen.outputs.name != 'docusaurus' && steps.gen.outputs.name != 'mkdocs' && steps.gen.outputs.name != 'quarto'
         run: |
-          echo "::error::sample.meta.yml names generator '${{ steps.gen.outputs.name }}'. This workflow builds docusaurus and mkdocs."
+          echo "::error::sample.meta.yml names generator '${{ steps.gen.outputs.name }}'. This workflow builds docusaurus, mkdocs and quarto."
           exit 1
       - uses: actions/upload-artifact@v4
         with:
