@@ -103,6 +103,14 @@ test('missing core paths fail, a soft 404 problem only warns', async () => {
   assert.match(r.results['helpful-404'].failures.join('\n'), /does not link to top page \/getting-started\//);
 });
 
+test('the 404 check reads links without quotes', async () => {
+  const {dir, build} = await buildFixture();
+  const f = path.join(build, '404.html');
+  writeFileSync(f, readFileSync(f, 'utf8').replace(/href="([^"]+)"/g, 'href=$1'));
+  const r = run(dir, '--only', 'helpful-404');
+  assert.equal(r.results['helpful-404'].status, 'pass', r.out);
+});
+
 test('an unknown generator stops with a clear message', async () => {
   const {dir} = await buildFixture();
   const f = path.join(dir, 'sample.meta.yml');
