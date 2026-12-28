@@ -65,22 +65,23 @@ Two more files help AI agents and visitors who land on a wrong address. They are
 
 | File | What it does |
 |---|---|
-| `agent-pointers/head.html` | Adds a `<link rel="alternate">` tag and a comment to each page's head. Both point to `llms.txt`. |
-| `agent-pointers/body.html` | Adds a visually hidden note at the end of each page. The note is hidden from people and still in the HTML agents read. |
+| `agent-pointers.py` | Adds the agent pointers to each rendered page, and a directive line to each Markdown copy. See below. |
 | `templates/404.qmd` | The "page not found" page. Quarto writes it as `404.html`, which GitHub Pages serves for unknown addresses. |
 
 To use them in a Quarto site:
 
-1. Copy the `agent-pointers/` folder to the site, and copy `templates/404.qmd` to the site's root.
-2. Add this to `_quarto.yml`:
+1. Copy `agent-pointers.py` to the site's root, and copy `templates/404.qmd` there too.
+2. Add the script to `_quarto.yml`, with the site's root address. Add it under the `project:` section, and keep the other settings:
 
     ```yaml
-    format:
-      html:
-        include-in-header: agent-pointers/head.html
-        include-after-body: agent-pointers/body.html
+    project:
+      post-render:
+        - python3 agent-pointers.py https://example.com/my-site/
     ```
 
-3. In `404.qmd`, replace the list with the site's main pages. Keep the links root-relative (starting with `/`), so they work from any address.
+    The script runs after each render. It adds, to each page, a head link and a hidden note that name the page's Markdown copy and `llms.txt`. It also adds one line to each Markdown copy that links to `llms.txt`.
 
-The kit's Quarto test (`checks/test/fixtures/quarto-site/`) checks all three.
+3. If the Markdown copies have other names, pass the pattern with `--twin`. The default is `{stem}.llms.md`, which Quarto uses with `llms-txt: true`.
+4. In `404.qmd`, replace the list with the site's main pages. Keep the links root-relative (starting with `/`), so they work from any address.
+
+The kit's Quarto test (`checks/test/fixtures/quarto-site/`) runs the script and checks the result.

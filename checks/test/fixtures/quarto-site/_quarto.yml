@@ -2,6 +2,9 @@
 # kit's own CI. The extension lives in the kit; CI copies it into
 # _extensions/ before it renders this site.
 project:
+  post-render:
+    # CI copies agent-pointers.py from generators/quarto/ before it renders.
+    - python3 agent-pointers.py https://example.github.io/quarto-fixture/
   type: website
   output-dir: _site
 
@@ -14,9 +17,3 @@ filters:
   - use-with-ai
 # Show only the first three options.
 use-with-ai: [copy-markdown, view-markdown, view-llms-txt]
-# Agent pointers and the "page not found" page. CI copies both from
-# generators/quarto/ before it renders this site.
-format:
-  html:
-    include-in-header: agent-pointers/head.html
-    include-after-body: agent-pointers/body.html
