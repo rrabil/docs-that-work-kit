@@ -104,7 +104,7 @@ flowchart LR
 A step that blocks stops the deploy when it fails. A step that reports only (dashed box) saves its results and never stops the deploy.
 
 - **Lint** fails on Vale errors.
-- **Link check** reports broken links.
+- **Link check** reports broken links. It follows a link to another page of the site, such as `/guide`, to the page in the build.
 - **Build** fails when the generator fails. The workflow builds `docusaurus` and `mkdocs` samples and stops on any other generator. Quarto sites get only the "Use with AI" menu, so they do not use this pipeline.
 - **Kit checks** fail on a hard check. Soft checks report only.
 - **Agent score** runs afdocs on the build and records a trend.
@@ -118,7 +118,7 @@ A site can change what the pipeline checks. The settings go in the `with:` block
 | `link-paths` | Names the files for Lychee | Lychee checks the Markdown files in `docs/` and the root folder |
 | `site-checks` | Gives a command for checks that belong to this site only. It runs with the kit checks and blocks the deploy if it fails. | Only the kit checks run |
 
-The diagram shows the steps in a line to keep the order simple. In the workflow, Lint, Link check, and Build run at the same time. Kit checks and Agent score start after Build. Deploy waits for Lint, Build, and Kit checks. It does not wait for Link check or Agent score.
+The diagram shows the steps in a line to keep the order simple. In the workflow, Lint and Build run at the same time. Link check, Kit checks, and Agent score start after Build. Deploy waits for Lint, Build, and Kit checks. It does not wait for Link check or Agent score.
 
 The build makes two outputs. People read the web pages. Agents read the Markdown twins and `llms.txt`. A second workflow, `agent-readiness.yml`, checks the live site on a schedule. It never blocks a merge. It opens one GitHub issue when a check fails.
 

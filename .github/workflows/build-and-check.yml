@@ -99,9 +99,15 @@ jobs:
 
   links:
     name: Links (Lychee, soft)
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Lychee follows a link such as /guide to the page in the build.
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: build/
       - name: Merge the kit and site Lychee settings
         run: |
           curl -fsSL --retry 3 --retry-delay 10 --retry-all-errors https://raw.githubusercontent.com/rrabil/docs-that-work-kit/main/template/lychee.toml -o "$RUNNER_TEMP/lychee-kit.toml"
@@ -125,7 +131,7 @@ jobs:
           PY
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --config ${{ runner.temp }}/lychee.toml ${{ inputs.link-paths }}
+          args: --no-progress --config ${{ runner.temp }}/lychee.toml --root-dir ${{ github.workspace }}/build --index-files index.html,. ${{ inputs.link-paths }}
           fail: false
 
   build:
