@@ -58,3 +58,29 @@ The filter's own menu then removes itself. In a `.qmd` file, put the mount point
 ## Update the extension
 
 The site keeps a copy of the extension. When the kit's menu or filter changes, copy the `_extensions/use-with-ai/` folder again.
+
+## Agent pointers and the "page not found" page
+
+Two more files help AI agents and visitors who land on a wrong address. They are not part of the menu, and they are not copied with it.
+
+| File | What it does |
+|---|---|
+| `agent-pointers/head.html` | Adds a `<link rel="alternate">` tag and a comment to each page's head. Both point to `llms.txt`. |
+| `agent-pointers/body.html` | Adds a visually hidden note at the end of each page. The note is hidden from people and still in the HTML agents read. |
+| `templates/404.qmd` | The "page not found" page. Quarto writes it as `404.html`, which GitHub Pages serves for unknown addresses. |
+
+To use them in a Quarto site:
+
+1. Copy the `agent-pointers/` folder to the site, and copy `templates/404.qmd` to the site's root.
+2. Add this to `_quarto.yml`:
+
+    ```yaml
+    format:
+      html:
+        include-in-header: agent-pointers/head.html
+        include-after-body: agent-pointers/body.html
+    ```
+
+3. In `404.qmd`, replace the list with the site's main pages. Keep the links root-relative (starting with `/`), so they work from any address.
+
+The kit's Quarto test (`checks/test/fixtures/quarto-site/`) checks all three.
